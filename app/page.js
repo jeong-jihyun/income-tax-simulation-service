@@ -4,7 +4,15 @@ export default function Home() {
   return (<>
     <Top title="오늘" logo />
     <main>
-      <Stage n={2}>지금은 예시 숫자예요</Stage>
+      <section className="welcome">
+        <img src="/illust/onboarding.webp" alt="" width="900" height="558" />
+        <div>
+          <h2>5월 전에 내 종합소득세를 미리 계산해 보세요</h2>
+          <p className="muted">업종을 고르고 1년 매출부터 넣어 보세요. 장부 신고와 경비율 신고를 나란히 비교해 드려요.</p>
+          <Link className="btn" href="/input">시작하기</Link>
+        </div>
+      </section>
+      <Stage n={2}>아래는 예시 숫자예요</Stage>
       <div className="hero">
         <p>2025년 귀속 · 예상 더 낼 돈</p>
         <div className="big">약 64<small>만 원</small></div>
@@ -27,7 +35,6 @@ export default function Home() {
           <p className="muted small" style={{margin:"6px 0 0"}}>경비율 241만 원 → 장부 182만 원</p>
         </Link>
       </div>
-      <Link className="btn" href="/input">매출부터 입력하기</Link>
       <Link className="btn sec" href="/result">결과 보기</Link>
     </main>
   </>);
