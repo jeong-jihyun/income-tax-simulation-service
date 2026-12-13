@@ -1,0 +1,17 @@
+import Link from "next/link";
+import Top, { Stage } from "../../components/Top";
+export default function Settings() {
+  return (<>
+    <Top title="설정" />
+    <main>
+      <Stage n={5}>로그인·저장이 연결돼요</Stage>
+      <div className="card"><dl className="kv">
+        <dt>저장</dt><dd>로그인하면 내 계정에 저장</dd>
+        <dt>알림</dt><dd>5월 신고 시작·마감 알림(모의)</dd>
+        <dt>광고</dt><dd>입력 숫자로 맞춤 광고 안 함</dd>
+        <dt>지우기</dt><dd>모든 입력 즉시 삭제</dd>
+      </dl></div>
+      <Link className="btn sec" href="/history">지난 계산</Link>
+    </main>
+  </>);
+}
