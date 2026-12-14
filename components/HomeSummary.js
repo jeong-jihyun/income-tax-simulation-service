@@ -43,7 +43,7 @@ export default function HomeSummary() {
       <p>계산 기준: {tc.basis}. 모의 계산이에요.</p>
     </div>
     <div className="counts">
-      <div><b style={{ color: c.blanks.length ? "var(--high)" : "var(--ok)" }}>{c.blanks.length}</b><span className="small">빈 경비</span></div>
+      <div><b>{12 - c.blanks.length}</b><span className="small">넣은 경비</span></div>
       <div><b style={{ color: checks ? "var(--mid)" : "var(--ok)" }}>{checks}</b><span className="small">확인할 공제</span></div>
       <div><b style={{ color: "var(--dark)" }}>{fmtMan(worst.r.pay - best.r.pay).replace(" 원", "")}</b><span className="small">방식별 차이</span></div>
     </div>
@@ -53,9 +53,9 @@ export default function HomeSummary() {
     <div className="grid2">
       {c.blanks.length > 0 && (
         <Link href="/input/expenses" className="card">
-          <div className="row between"><span className="sev high">입력</span><span className="dday">5월 신고</span></div>
-          <h3>경비 {c.blanks.length}개가 비어 있어요</h3>
-          <p className="muted small" style={{ margin: "6px 0 0" }}>{c.blanks.slice(0, 3).join(", ")}{c.blanks.length > 3 ? " 등" : ""}</p>
+          <div className="row between"><span className="sev low">더 정확하게</span></div>
+          <h3>경비를 넣으면 장부 신고 금액이 정확해져요</h3>
+          <p className="muted small" style={{ margin: "6px 0 0" }}>지금은 경비 0원으로 계산했어요. 경비율 신고 금액은 그대로예요.</p>
         </Link>
       )}
       <Link href="/result" className="card">

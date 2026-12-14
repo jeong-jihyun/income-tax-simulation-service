@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { taxCase } from "../../lib/taxCase.mjs";
+import Term from "../Term";
 import { useSim, useProfile } from "../../lib/store";
 import { Toggle, Section } from "./Bits";
 import { listIndustries, validate, classify, fmtMan } from "../../lib/core.mjs";
@@ -52,7 +53,7 @@ export default function IncomeForm() {
         <Money id="prev" label={`${Y - 1}년 1년 매출 (작년)`} value={sim.prevRevenue} error={err.prevRevenue}
           hint="작년 매출로 단순경비율·기준경비율이 정해져요" onChange={(v) => patch({ prevRevenue: v })} />
       )}
-      <Money id="whi" label="미리 떼인 소득세 (원천징수)" value={sim.withheldIncome ?? null} error={err.withheld}
+      <Money id="whi" label={<>미리 떼인 소득세 (<Term k="원천징수" />)</>} value={sim.withheldIncome ?? null} error={err.withheld}
         hint="지급명세서·원천징수영수증의 '소득세' 합계. 없으면 비워 두세요" onChange={(v) => patch({ withheldIncome: v, withheld: null })} />
       <Money id="whl" label="미리 떼인 지방소득세" value={sim.withheldLocal ?? null}
         hint="보통 소득세의 10%" onChange={(v) => patch({ withheldLocal: v, withheld: null })} />
@@ -63,7 +64,7 @@ export default function IncomeForm() {
       )}
     </div>
     <Section title="이미 낸 세금·결손금·감면" badge="해당 있으면">
-      <Money id="mid" label="11월에 낸 중간예납 세액" value={p.biz.midPrepaid} onChange={(v) => set("biz", { midPrepaid: v })} hint="중간예납 고지서 금액" />
+      <Money id="mid" label={<>11월에 낸 <Term k="중간예납" /> 세액</>} value={p.biz.midPrepaid} onChange={(v) => set("biz", { midPrepaid: v })} hint="중간예납 고지서 금액" />
       <Money id="loss" label="이월결손금 (지난 15년 장부상 적자 남은 금액)" value={p.biz.carryLoss} onChange={(v) => set("biz", { carryLoss: v })} hint="장부로 신고할 때만 빠져요" />
       <Toggle label="창업중소기업 세액감면 대상이에요" hint="5년간 · 업종 요건 있음" checked={st.on} onChange={(v) => set("biz", { startup: { ...st, on: v } })} />
       {st.on && (<>
