@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useProfile } from "../../lib/store";
 import { personal } from "../../lib/engine.mjs";
+import { taxCase } from "../../lib/taxCase.mjs";
 import Money from "./Money";
 import { Toggle, Section, NumberField } from "./Bits";
 import LiveSummary from "./LiveSummary";
@@ -10,7 +11,7 @@ const REL = { spouse: "배우자", child: "자녀·손자녀", parent: "부모·
 
 export default function DeductionForm() {
   const [p, set, sim] = useProfile();
-  const Y = sim.year || 2025;
+  const Y = taxCase(sim).year;
   const hasWage = p.wage.has && p.wage.gross > 0;
   const per = personal(p, 0);
   const fam = p.family;

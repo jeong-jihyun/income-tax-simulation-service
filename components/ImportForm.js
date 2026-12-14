@@ -77,7 +77,7 @@ export default function ImportForm() {
       </ol>
       파일은 <b>이 기기 안에서만 읽고 서버로 보내지 않아요.</b> 서면으로 낸 신고서는 홈택스에 나오지 않아요.</div>
     <button type="button" className="btn sec" disabled={!HOMETAX_ENABLED} aria-disabled="true">홈택스에서 바로 불러오기 (준비 중)</button>
-    <button type="button" className="btn sec" onClick={() => { setVals({ year: sim.year || 2025, method: "estimate-simple" }); setSt({ step: "check", manual: true, found: 0 }); }}>파일 없이 숫자 5개만 넣기</button>
+    <button type="button" className="btn sec" onClick={() => { setVals({ year: new Date().getMonth() + 1 >= 6 ? new Date().getFullYear() - 1 : new Date().getFullYear() - 2, method: "estimate-simple" }); setSt({ step: "check", manual: true, found: 0 }); }}>파일 없이 숫자 5개만 넣기</button>
     <label className="btn sec" htmlFor="cj">PC 추출기 파일 불러오기 (.json)</label>
     <input id="cj" type="file" accept="application/json,.json" style={{ position: "absolute", left: -9999 }} onChange={async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
