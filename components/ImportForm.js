@@ -7,6 +7,8 @@ import { bestReturn } from "../lib/engine.mjs";
 import { validate, fmtMan } from "../lib/core.mjs";
 import Money from "./forms/Money";
 import { HOMETAX_ENABLED } from "../lib/hometaxConnector";
+import { mapCollector } from "../lib/collectorMap.mjs";
+import { setSim } from "../lib/store";
 
 const QUICK = ["year", "industry", "revenue", "expenses", "decided", "prepaid"];
 
@@ -76,6 +78,19 @@ export default function ImportForm() {
       파일은 <b>이 기기 안에서만 읽고 서버로 보내지 않아요.</b> 서면으로 낸 신고서는 홈택스에 나오지 않아요.</div>
     <button type="button" className="btn sec" disabled={!HOMETAX_ENABLED} aria-disabled="true">홈택스에서 바로 불러오기 (준비 중)</button>
     <button type="button" className="btn sec" onClick={() => { setVals({ year: sim.year || 2025, method: "estimate-simple" }); setSt({ step: "check", manual: true, found: 0 }); }}>파일 없이 숫자 5개만 넣기</button>
+    <label className="btn sec" htmlFor="cj">PC 추출기 파일 불러오기 (.json)</label>
+    <input id="cj" type="file" accept="application/json,.json" style={{ position: "absolute", left: -9999 }} onChange={async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const m = mapCollector(JSON.parse(await f.text()));
+        setSim((s) => ({ ...s, records: { ...(s.records || {}), sample: false, linkedAt: new Date().toISOString(),
+          filed: [...m.filed, ...((s.records?.filed || []).filter((x) => !m.filed.some((y) => y.year === x.year)))],
+          current: m.payments.length ? { year: m.payments.find((p) => p.year)?.year || new Date().getFullYear(), payments: m.payments } : (s.records?.current || { year: new Date().getFullYear(), payments: [] }) } }));
+        setSt({ step: "collector", filed: m.filed.length, pays: m.payments.length, unknown: m.unknown.length });
+      } catch { setSt({ step: "error", msg: "추출기 파일을 읽지 못했어요." }); }
+    }} />
+    {st.step === "collector" && <div className="info">신고내역 {st.filed}개 연도 · 지급 {st.pays}건을 가져왔어요.{st.unknown ? ` 아직 못 읽는 표 ${st.unknown}개는 다음 업데이트에서 맞출게요.` : ""} <Link href="/history" style={{ textDecoration: "underline" }}>내역 보기</Link></div>}
+    <a className="btn sec" href="https://github.com/jeong-jihyun/income-tax-simulation-service/releases/tag/collector-latest" target="_blank" rel="noreferrer">PC 추출기(Windows) 내려받기</a>
     <label className="btn" htmlFor="pdf">신고서 PDF 고르기</label>
     <input id="pdf" type="file" accept="application/pdf" onChange={onFile} style={{ position: "absolute", left: -9999 }} />
     {st.step === "reading" && <p className="muted">‘{st.name}’ 읽는 중…</p>}

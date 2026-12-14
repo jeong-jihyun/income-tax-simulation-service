@@ -1,0 +1,30 @@
+name: build-hometax-collector
+on:
+  push:
+    branches: [main]
+    paths: ["tools/hometax-collector/**", ".github/workflows/collector.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 설치
+        run: pip install playwright==1.49.1 pyinstaller==6.11.1
+      - name: exe 만들기
+        working-directory: tools/hometax-collector
+        run: pyinstaller --onefile --console --name HometaxCollector --collect-all playwright collector.py
+      - uses: actions/upload-artifact@v4
+        with: { name: HometaxCollector, path: tools/hometax-collector/dist/HometaxCollector.exe }
+      - name: Release에 올리기
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: collector-latest
+          name: 홈택스 개인용 추출기 (최신)
+          body: "세금미리보기 홈택스 개인용 추출기. HometaxCollector.exe를 내려받아 더블클릭하세요. 사용법: tools/hometax-collector/README.md"
+          files: tools/hometax-collector/dist/HometaxCollector.exe
+          make_latest: false
