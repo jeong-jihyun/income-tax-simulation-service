@@ -4,7 +4,7 @@ import ResetButton from "../../components/ResetButton";
 export const metadata = { title: "개인정보는 이렇게 다뤄요 — 세금미리보기" };
 export default function Privacy() {
   return (<>
-    <Top title="개인정보는 이렇게 다뤄요" back="/settings" />
+    <Top title="개인정보는 이렇게 다뤄요" back="/menu" />
     <main>
       <div className="card"><dl className="kv">
         <dt>받지 않아요</dt><dd>주민등록번호, 사업자번호, 홈택스 아이디·비밀번호, 계좌번호</dd>

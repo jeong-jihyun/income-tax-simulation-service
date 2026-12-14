@@ -1,6 +1,6 @@
 "use client";
 import BannerSlot from "./BannerSlot";
-import BannerCarousel from "./BannerCarousel";
+import Deadlines from "./Deadlines";
 import QuickMenu from "./QuickMenu";
 import MonthTodo from "./MonthTodo";
 import Illust from "./Illust";
@@ -16,15 +16,14 @@ export default function HomeSummary() {
     return (<>
       <p className="hello">안녕하세요, 사장님 <span aria-hidden="true">👋</span></p>
       <section className="welcome2">
-        <div><h2>지난 신고와 올해 소득을 한눈에 봐요</h2>
-          <p>5월 전에 세금을 줄일 수 있는지 미리 확인해요.</p></div>
-        <Illust name="hero" size={112} />
-        <Link className="btn white" href="/connect">홈택스 연계로 시작하기</Link>
+        <div><h2>내 종합소득세, 1분이면 미리 볼 수 있어요</h2>
+          <p>업종과 1년 매출만 넣으면 내년 5월에 낼 돈이 나와요.</p></div>
+        <Illust name="hero" size={104} />
+        <Link className="btn white" href="/input">내 세금 미리 보기</Link>
       </section>
-      <div className="grid2"><Link className="btn sec" href="/input">직접 넣어 계산하기</Link><Link className="btn sec" href="/practice">홍길동으로 체험하기</Link></div>
-      <BannerCarousel />
-      <QuickMenu />
-      <MonthTodo />
+      <ol className="how"><li><b>1</b>업종 고르기</li><li><b>2</b>1년 매출 넣기</li><li><b>3</b>예상 세금 확인</li></ol>
+      <div className="minor"><Link href="/connect">홈택스 자료로 시작하기 ›</Link><Link href="/practice">홍길동으로 체험하기 ›</Link></div>
+      <Deadlines compact />
     </>);
   }
   const tc = taxCase(sim);
@@ -37,19 +36,17 @@ export default function HomeSummary() {
   const checks = all.methods[0].r.person.excluded + (sim.profile.pay.nationalPension == null ? 1 : 0);
   return (<>
     <p className="hello">안녕하세요, 사장님 <span aria-hidden="true">👋</span></p>
-    <div className="hero">
+    <Link href="/result" className="hero" style={{ display: "block" }}>
       <p>{tc.year}년 소득{tc.projected ? "(연말 예상)" : ""} → {tc.year + 1}년 5월에 {refund ? "돌려받을 돈" : "더 낼 돈"} · {best.label} 기준</p>
       <div className="big">약 {fmtMan(Math.abs(best.r.pay)).replace(" 원", "")}<small>원</small></div>
-      <p>계산 기준: {tc.basis}. 모의 계산이에요.</p>
-    </div>
+      <p>계산 기준: {tc.basis}. 자세히 보기 ›</p>
+    </Link>
     <div className="counts">
       <div><b>{12 - c.blanks.length}</b><span className="small">넣은 경비</span></div>
       <div><b style={{ color: checks ? "var(--mid)" : "var(--ok)" }}>{checks}</b><span className="small">확인할 공제</span></div>
       <div><b style={{ color: "var(--dark)" }}>{fmtMan(worst.r.pay - best.r.pay).replace(" 원", "")}</b><span className="small">방식별 차이</span></div>
     </div>
-    <BannerCarousel />
-    <QuickMenu />
-    <MonthTodo />
+    <Deadlines compact />
     <div className="grid2">
       {c.blanks.length > 0 && (
         <Link href="/input/expenses" className="card">
@@ -64,7 +61,7 @@ export default function HomeSummary() {
         <p className="muted small" style={{ margin: "6px 0 0" }}>{all.methods.map((m) => `${m.label} ${m.r.pay < 0 ? "환급 " : ""}${fmtMan(Math.abs(m.r.pay))}${m.allowed ? "" : "(불가)"}`).join(" · ")}</p>
       </Link>
     </div>
-    <Link className="btn sec" href="/current">올해 집계 보기</Link>
-    <Link className="btn sec" href="/input">입력 고치기</Link>
+    <QuickMenu />
+    <MonthTodo />
   </>);
 }

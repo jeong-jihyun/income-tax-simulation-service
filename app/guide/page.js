@@ -10,7 +10,7 @@ const STEPS = [
   ["확인과 조정", "‘올해’ 탭에서 올해 받은 소득·5월 예상 세금, ‘내역’ 탭에서 연도별 신고, ‘조정해 보기’에서 연말 전 절세를 확인해요."],
 ];
 export default function Guide() {
-  return (<><Top title="사용 설명서" back="/settings" ill="book" /><main className="manual">
+  return (<><Top title="사용 설명서" back="/menu" ill="book" /><main className="manual">
     <div className="card ready"><h3>처음이라면 직접 따라 해 보세요</h3>
       <p className="muted small" style={{ margin: "6px 0 0" }}>가상 인물 홍길동의 자료로 연동부터 조정까지 연습할 수 있어요. 내 자료는 바뀌지 않아요.</p>
       <Link className="btn" href="/practice">홍길동으로 체험하기</Link></div>
