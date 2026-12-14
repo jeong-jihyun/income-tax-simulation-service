@@ -58,7 +58,7 @@ export default function HomeSummary() {
           <p className="muted small" style={{ margin: "6px 0 0" }}>{c.blanks.slice(0, 3).join(", ")}{c.blanks.length > 3 ? " 등" : ""}</p>
         </Link>
       )}
-      <Link href="/result/compare" className="card">
+      <Link href="/result" className="card">
         <div className="row between"><span className="sev low">비교</span></div>
         <h3>{best.label} 신고가 가장 유리해요</h3>
         <p className="muted small" style={{ margin: "6px 0 0" }}>{all.methods.map((m) => `${m.label} ${m.r.pay < 0 ? "환급 " : ""}${fmtMan(Math.abs(m.r.pay))}${m.allowed ? "" : "(불가)"}`).join(" · ")}</p>

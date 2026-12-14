@@ -1,11 +1,10 @@
 import BannerSlot from "../../components/BannerSlot";
 import Link from "next/link";
-import Top, { Stage } from "../../components/Top";
+import Top from "../../components/Top";
 export default function Settings() {
   return (<>
     <Top title="설정" ill="link" />
     <main>
-      <Stage n={5}>로그인·저장이 연결돼요</Stage>
       <div className="card"><dl className="kv">
         <dt>저장</dt><dd>로그인하면 내 계정에 저장</dd>
         <dt>알림</dt><dd>5월 신고 시작·마감 알림(모의)</dd>
