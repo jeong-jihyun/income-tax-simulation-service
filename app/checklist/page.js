@@ -8,7 +8,7 @@ export default function Checklist() {
     <main>
       <Stage n={4}>내 입력에 맞춰 만들어져요</Stage>
       <ChecklistDemo items={L} />
-      <Link className="btn sec" href="/partner">세무 서비스 알아보기 (제휴)</Link>
+      <Link className="btn sec" href="/partner">세무사에게 물어보기</Link>
     </main>
   </>);
 }

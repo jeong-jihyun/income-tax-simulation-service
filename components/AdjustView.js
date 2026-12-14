@@ -33,6 +33,7 @@ export default function AdjustView() {
         {w.after.methods.map((m) => <p key={m.key} className="small" style={{ margin: "6px 0 0" }}>{m.key === w.after.best.key ? "✓ " : ""}{m.label}: {m.r.pay < 0 ? "환급 " : "납부 "}{fmtMan(Math.abs(m.r.pay))}{m.allowed ? "" : " (불가)"}</p>)}
       </div>
     </>)}
+    <Link className="btn sec" href="/partner">세무사에게 이 결과로 상담하기</Link>
     <h2>지난해 더 낸 세금 (경정청구)</h2>
     {refunds.length ? refunds.map(({ f, c }) => (
       <div className="card" key={f.year}>

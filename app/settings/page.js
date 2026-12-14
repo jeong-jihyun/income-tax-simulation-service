@@ -16,6 +16,7 @@ export default function Settings() {
       <Link className="btn sec" href="/privacy">개인정보는 이렇게 다뤄요</Link>
       <Link className="btn sec" href="/connect">홈택스 연계</Link>
       <Link className="btn sec" href="/checklist">신고 준비 체크</Link>
+      <Link className="btn sec" href="/partner">세무사 연결</Link>
     </main>
   </>);
 }

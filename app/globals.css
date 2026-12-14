@@ -188,3 +188,7 @@ details.sec summary .sev{margin-left:auto}
 .pbar-act{display:flex;gap:12px;align-items:center;justify-content:flex-end}.pbar-act a{font-weight:800;color:var(--primary)}
 .pbar-act button{border:1px solid #d8c47e;background:#fff;border-radius:10px;padding:6px 10px;font-weight:700;font-size:12px}
 .manual img{width:100%;height:auto;border-radius:12px;border:1px solid #e3e8ee;margin:8px 0}
+/* 세무사 연결 */
+.pack{white-space:pre-wrap;word-break:break-all;font-family:inherit;font-size:12px;line-height:1.6;background:var(--soft);border-radius:12px;padding:12px;margin:8px 0 0;max-height:360px;overflow:auto}
+textarea.memo{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:15px;resize:vertical}
+textarea.memo:focus{outline:2px solid var(--primary);outline-offset:1px}
