@@ -272,3 +272,4 @@ main>h2:before{background:var(--coral)}
 .bn-feature{background:var(--mint-bg);color:var(--mint-ink)}
 .bn-tip{background:var(--coral-bg);color:var(--coral-ink)}
 .bn-official .bn-tag{background:var(--soft);color:var(--primary)}
+.linkbtn{background:none;border:0;padding:0;color:var(--primary);font-weight:800;text-decoration:underline;font-size:inherit}

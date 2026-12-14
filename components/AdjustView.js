@@ -1,4 +1,5 @@
 "use client";
+import { taxCase } from "../lib/taxCase.mjs";
 import BannerSlot from "./BannerSlot";
 import { useState } from "react";
 import Link from "next/link";
@@ -10,15 +11,14 @@ import Money from "./forms/Money";
 export default function AdjustView() {
   const [rec, , sim] = useRecords();
   const [x, setX] = useState({ umbrella: null, pensionSavings: null, irp: null, extraExpense: null });
-  const hasCur = summarizeCurrent(rec.current).total > 0;
-  const base = hasCur ? simFromCurrent(sim, rec.current, { projected: true }) : sim;
-  const ready = base.industry && base.revenue;
+  const tc = taxCase(sim);
+  const base = tc.sim, ready = tc.ready, hasCur = tc.source === "records";
   const w = ready ? whatIf(base, sim.profile, x) : null;
   const refunds = (rec.filed || []).map((f) => ({ f, c: refundCheck(f, sim.profile) })).filter((r) => r.c.worth);
   return (<>
     <h2 style={{ marginTop: 8 }}>올해 연말 전 조정</h2>
-    {!ready ? <div className="info">올해 받은 소득을 먼저 넣어 주세요. <Link href="/current" style={{ textDecoration: "underline" }}>올해 집계</Link></div> : (<>
-      <p className="muted small">{hasCur ? "올해 받은 소득을 연말까지 같은 속도로 가정했어요." : "계산 화면에 넣은 숫자 기준이에요."} 12월 31일까지 넣거나 쓴 금액만 올해 공제돼요.</p>
+    {!ready ? <div className="info">업종과 소득을 먼저 넣어 주세요. <Link href="/input" style={{ textDecoration: "underline" }}>계산 화면</Link></div> : (<>
+      <p className="muted small">계산 기준: {tc.basis}. 12월 31일까지 넣거나 쓴 금액만 올해 공제돼요.</p>
       <div className="card">
         <Money id="w-um" label="노란우산 추가 납입" value={x.umbrella} onChange={(v) => setX({ ...x, umbrella: v })} />
         <Money id="w-ps" label="연금저축 추가 납입" value={x.pensionSavings} onChange={(v) => setX({ ...x, pensionSavings: v })} />

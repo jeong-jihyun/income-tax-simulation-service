@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useSim, hasBasics } from "../lib/store";
 import { compare, fmtMan } from "../lib/core.mjs";
 import { compareAll } from "../lib/engine.mjs";
+import { taxCase } from "../lib/taxCase.mjs";
 
 export default function HomeSummary() {
   const [sim] = useSim();
@@ -26,9 +27,10 @@ export default function HomeSummary() {
       <MonthTodo />
     </>);
   }
-  const c = compare(sim);
+  const tc = taxCase(sim);
+  const c = compare(tc.sim);
   if (!c.ok) return <Link className="card" href="/input"><span className="sev high">입력</span><h3>입력을 마저 채워 주세요</h3></Link>;
-  const all = compareAll(sim, sim.profile);
+  const all = compareAll(tc.sim, sim.profile);
   const best = all.best;
   const refund = best.r.pay < 0;
   const worst = all.methods.filter((m) => m.allowed).reduce((a, m) => (m.r.pay > a.r.pay ? m : a), best);
@@ -36,9 +38,9 @@ export default function HomeSummary() {
   return (<>
     <p className="hello">안녕하세요, 사장님 <span aria-hidden="true">👋</span></p>
     <div className="hero">
-      <p>{sim.year || 2025}년 귀속{(sim.year || 2025) > 2025 ? "(예상)" : ""} · {best.label} 신고 기준 · 소득세+지방소득세 {refund ? "돌려받을 돈" : "더 낼 돈"}</p>
+      <p>{tc.year}년 소득{tc.projected ? "(연말 예상)" : ""} → {tc.year + 1}년 5월에 {refund ? "돌려받을 돈" : "더 낼 돈"} · {best.label} 기준</p>
       <div className="big">약 {fmtMan(Math.abs(best.r.pay)).replace(" 원", "")}<small>원</small></div>
-      <p>입력하신 숫자로 계산한 모의 계산이에요. 세무 조언이 아니에요.</p>
+      <p>계산 기준: {tc.basis}. 모의 계산이에요.</p>
     </div>
     <div className="counts">
       <div><b style={{ color: c.blanks.length ? "var(--high)" : "var(--ok)" }}>{c.blanks.length}</b><span className="small">빈 경비</span></div>

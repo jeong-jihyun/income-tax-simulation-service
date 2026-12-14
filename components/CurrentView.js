@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRecords } from "../lib/store";
 import { summarizeCurrent, simFromCurrent } from "../lib/records.mjs";
 import { compareAll } from "../lib/engine.mjs";
+import { taxCase } from "../lib/taxCase.mjs";
 import { fmtMan } from "../lib/core.mjs";
 import Money from "./forms/Money";
 
@@ -13,21 +14,23 @@ export default function CurrentView() {
   const cur = rec.current;
   const s = summarizeCurrent(cur);
   const [add, setAdd] = useState({ month: new Date().getMonth() + 1, payer: "", amount: null, withheldIncome: null });
-  const proj = s.total ? compareAll(simFromCurrent(sim, cur, { projected: true }), sim.profile) : null;
+  const tc = taxCase({ ...sim, year: Number(cur.year) || sim.year });
+  const proj = s.total && tc.ready ? compareAll(tc.sim, sim.profile) : null;
   const max = Math.max(1, ...s.byMonth.map((m) => m.amount));
   const rate = Number(cur.year) >= 2027 ? 0.02 : 0.03;
   return (<>
     {rec.sample && <span className="sev mid">예시 자료</span>}
     <div className="hero">
-      <p>{cur.year}년 지금까지 받은 소득 ({s.monthsSoFar}개월)</p>
+      <p>{cur.year}년 지금까지 받은 소득 ({s.monthsSoFar}개월치)</p>
       <div className="big">{fmtMan(s.total).replace(" 원", "")}<small>원</small></div>
-      <p>떼인 세금 소득세 {s.withheldIncome.toLocaleString()} · 지방 {s.withheldLocal.toLocaleString()}원 · 이 속도면 연말 약 {fmtMan(s.projected)}</p>
+      <p>떼인 세금 소득세 {s.withheldIncome.toLocaleString()} · 지방 {s.withheldLocal.toLocaleString()}원 {tc.projected ? ` · 이 속도면 연말 약 ${fmtMan(s.projected)}` : ""}</p>
     </div>
+    {s.total > 0 && !tc.ready && <Link href="/input" className="card"><span className="sev high">업종</span><h3>업종을 고르면 예상 세금이 나와요</h3><p className="muted small" style={{ margin: "6px 0 0" }}>업종마다 인정되는 경비율이 달라서 꼭 필요해요 → 계산 화면</p></Link>}
     {proj && (
       <Link href="/adjust" className="card ready">
         <span className="sev ok">예상</span>
         <h3>이대로면 {Number(cur.year) + 1}년 5월에 {proj.best.r.pay < 0 ? "돌려받을" : "더 낼"} 돈 약 {fmtMan(Math.abs(proj.best.r.pay))}</h3>
-        <p className="muted small" style={{ margin: "6px 0 0" }}>{proj.best.label} 기준 · 연말 전 조정해 보기 →</p>
+        <p className="muted small" style={{ margin: "6px 0 0" }}>{proj.best.label} 기준 · {tc.source === "records" ? "떼인 세금 반영 · " : ""}연말 전 조정해 보기 →</p>
       </Link>
     )}
     <BannerSlot page="current" slot="mid" />

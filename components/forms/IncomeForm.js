@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { taxCase } from "../../lib/taxCase.mjs";
 import { useSim, useProfile } from "../../lib/store";
 import { Toggle, Section } from "./Bits";
 import { listIndustries, validate, classify, fmtMan } from "../../lib/core.mjs";
@@ -14,7 +15,8 @@ export default function IncomeForm() {
   const st = p.biz.startup;
   const err = sim.industry || sim.revenue != null ? validate(sim) : {};
   const c = classify(sim);
-  const Y = sim.year || 2025;
+  const tc = taxCase(sim);
+  const Y = tc.year;
   const yi = YEARS[Y];
   const whRate = Y >= 2027 && !WITHHOLD_KEEP_3.includes(sim.industry) ? 0.02 : 0.03;
   return (<>
@@ -41,6 +43,9 @@ export default function IncomeForm() {
         </select>
         <p className={err.industry ? "err" : "hint"}>{err.industry || "원천징수영수증이나 홈택스 지급명세서의 업종코드 6자리로 찾을 수 있어요"}</p>
       </div>
+      {tc.hasRecords && (<div className={`notice ${tc.source === "records" ? "" : "off"}`} style={{ background: "var(--soft)", color: "var(--ink)", marginBottom: 8 }}>i<span>{tc.source === "records"
+        ? <>이 해는 <b>{tc.basis}</b> 기준으로 계산하고 있어요. 아래 매출·떼인 세금 칸은 쓰지 않아요. <button type="button" className="linkbtn" onClick={() => patch({ useManual: true })}>직접 넣은 숫자로 계산하기</button></>
+        : <>직접 넣은 숫자로 계산하고 있어요. <button type="button" className="linkbtn" onClick={() => patch({ useManual: false })}>홈택스 지급 자료로 계산하기</button></>}</span></div>)}
       <Money id="revenue" label={`${Y}년 1년 매출`} value={sim.revenue} error={err.revenue} onChange={(v) => patch({ revenue: v })} />
       <label className="check"><input type="checkbox" checked={sim.isNew} onChange={(e) => patch({ isNew: e.target.checked })} /><span>{Y}년에 처음 시작했어요 (신규 사업자)</span></label>
       {!sim.isNew && (
