@@ -157,3 +157,4 @@ details.sec summary .sev{margin-left:auto}
 .seg button{color:var(--dark)}
 .live b.off{opacity:.55;text-decoration:line-through}
 .notes{margin:6px 0 0;padding-left:18px}.notes li{margin:2px 0}
+.card.ready{border-color:var(--ok);background:#F6FCF8}

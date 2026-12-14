@@ -11,6 +11,7 @@ export default function Settings() {
         <dt>광고</dt><dd>입력 숫자로 맞춤 광고 안 함</dd>
         <dt>지우기</dt><dd>모든 입력 즉시 삭제</dd>
       </dl></div>
+      <Link className="btn sec" href="/privacy">개인정보는 이렇게 다뤄요</Link>
       <Link className="btn sec" href="/history">지난 계산</Link>
     </main>
   </>);

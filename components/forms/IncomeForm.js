@@ -75,7 +75,14 @@ export default function IncomeForm() {
         {c.doubleEntry && " 복식부기 의무자로 보여요."}
       </div>
     )}
-    <div className="info">주민등록번호·사업자번호·홈택스 계정은 받지 않아요. 입력한 숫자는 지금 이 기기에만 저장돼요.</div>
+    {sim.industry && sim.revenue != null && !Object.keys(err).length && (
+      <Link href="/" className="card ready">
+        <span className="sev ok">바로 확인</span>
+        <h3>업종과 매출만으로도 예상 세액이 나와요</h3>
+        <p className="muted small" style={{ margin: "6px 0 0" }}>경비·직장 소득·가족·카드는 더 정확하게 하고 싶을 때만 넣어도 돼요 → 오늘 화면에서 보기</p>
+      </Link>
+    )}
+    <div className="info">주민등록번호·사업자번호·홈택스 계정은 받지 않아요. 입력한 숫자는 지금 이 기기에만 저장돼요. <Link href="/privacy" style={{ textDecoration: "underline" }}>개인정보는 이렇게 다뤄요</Link></div>
     <LiveSummary />
     <Link className="btn" href="/input/expenses">다음: 경비 입력</Link>
   </>);

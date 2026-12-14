@@ -6,6 +6,9 @@ import { FIELDS, parseReturnLines, itemsToLines } from "../lib/parseReturn.mjs";
 import { bestReturn } from "../lib/engine.mjs";
 import { validate, fmtMan } from "../lib/core.mjs";
 import Money from "./forms/Money";
+import { HOMETAX_ENABLED } from "../lib/hometaxConnector";
+
+const QUICK = ["year", "industry", "revenue", "expenses", "decided", "prepaid"];
 
 // PDF는 이 기기 브라우저 안에서만 읽음 — 서버로 보내지 않음
 async function readPdf(file) {
@@ -71,19 +74,27 @@ export default function ImportForm() {
         <li>인쇄 창에서 프린터를 <b>‘PDF로 저장’</b>으로 바꿔 저장</li>
       </ol>
       파일은 <b>이 기기 안에서만 읽고 서버로 보내지 않아요.</b> 서면으로 낸 신고서는 홈택스에 나오지 않아요.</div>
+    <button type="button" className="btn sec" disabled={!HOMETAX_ENABLED} aria-disabled="true">홈택스에서 바로 불러오기 (준비 중)</button>
+    <button type="button" className="btn sec" onClick={() => { setVals({ year: sim.year || 2025, method: "estimate-simple" }); setSt({ step: "check", manual: true, found: 0 }); }}>파일 없이 숫자 5개만 넣기</button>
     <label className="btn" htmlFor="pdf">신고서 PDF 고르기</label>
     <input id="pdf" type="file" accept="application/pdf" onChange={onFile} style={{ position: "absolute", left: -9999 }} />
     {st.step === "reading" && <p className="muted">‘{st.name}’ 읽는 중…</p>}
     {st.step === "error" && <div className="notice">⚠<span>{st.msg}</span></div>}
     {(st.step === "check" || st.step === "applied") && (<>
-      <h2>읽은 값 확인 ({st.found}/{FIELDS.length}칸)</h2>
-      <p className="muted small">틀리거나 빈 칸은 신고서를 보며 고쳐 주세요. {vals.method && <>신고 방식: <b>{METHOD[vals.method]}</b></>}</p>
+      <h2>{st.manual ? "신고서 숫자 넣기" : `읽은 값 확인 (${st.found}/${FIELDS.length}칸)`}</h2>
+      <p className="muted small">{st.manual ? "작년 신고서(또는 접수증)에서 아래 숫자만 옮겨 적어 주세요." : "틀리거나 빈 칸은 신고서를 보며 고쳐 주세요."} {vals.method && !st.manual && <>신고 방식: <b>{METHOD[vals.method]}</b></>}</p>
+      {st.manual && (
+        <div className="field"><label htmlFor="m-method">신고한 방식</label>
+          <select id="m-method" value={vals.method || ""} onChange={(e) => setVals({ ...vals, method: e.target.value })}>
+            {Object.entries(METHOD).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select></div>
+      )}
       <div className="card">
-        {FIELDS.map((f) => f.type === "year" || f.type === "code" ? (
+        {FIELDS.filter((f) => !st.manual || QUICK.includes(f.key)).map((f) => f.type === "year" || f.type === "code" ? (
           <div className="field" key={f.key}><label htmlFor={"f-" + f.key}>{f.label}</label>
-            <div className="money"><input id={"f-" + f.key} inputMode="numeric" value={vals[f.key] ?? ""} placeholder="못 찾음" onChange={(e) => setVals({ ...vals, [f.key]: e.target.value.replace(/[^0-9]/g, "").slice(0, f.type === "year" ? 4 : 6) || null })} /></div></div>
+            <div className="money"><input id={"f-" + f.key} inputMode="numeric" value={vals[f.key] ?? ""} placeholder={st.manual ? "숫자" : "못 찾음"} onChange={(e) => setVals({ ...vals, [f.key]: e.target.value.replace(/[^0-9]/g, "").slice(0, f.type === "year" ? 4 : 6) || null })} /></div></div>
         ) : (
-          <Money key={f.key} id={"f-" + f.key} label={f.label} value={vals[f.key] == null ? null : Math.abs(vals[f.key])} hint={vals[f.key] < 0 ? "환급(△)" : vals[f.key] == null ? "못 찾음 — 직접 넣어 주세요" : undefined}
+          <Money key={f.key} id={"f-" + f.key} label={f.label} value={vals[f.key] == null ? null : Math.abs(vals[f.key])} hint={vals[f.key] < 0 ? "환급(△)" : vals[f.key] == null && !st.manual ? "못 찾음 — 직접 넣어 주세요" : undefined}
             onChange={(v) => setVals({ ...vals, [f.key]: v == null ? null : (vals[f.key] < 0 ? -v : v) })} />
         ))}
       </div>

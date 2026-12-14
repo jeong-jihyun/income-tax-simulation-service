@@ -21,6 +21,6 @@ export default function SalaryForm() {
     </div>
     {wg.has && <div className="info">근로소득이 있으면 카드·보험료·의료비·교육비·월세 공제와 근로소득세액공제를 받을 수 있어요. 다음 화면에서 넣어 주세요.</div>}
     <LiveSummary />
-    <Link className="btn" href="/input/deductions">다음: 공제 입력</Link>
+    <Link className="btn" href="/input/deductions">다음: 공제 입력 (선택)</Link>
   </>);
 }

@@ -17,7 +17,8 @@ export default function DeductionForm() {
   const setFam = (i, v) => set("family", fam.map((m, j) => (j === i ? { ...m, ...v } : m)));
   const kids = p.special.eduKids || [];
   return (<>
-    <Section title="본인·가족 (인적공제)" badge={`기본공제 ${per.count}명`} open>
+    <div className="info">모두 <b>선택 항목</b>이에요. 건너뛰어도 기본 공제(본인 150만 원·표준세액공제)로 계산해요. 넣을수록 실제 신고와 가까워져요.</div>
+    <Section title="본인·가족 (인적공제)" badge={`기본공제 ${per.count}명`}>
       <Toggle label="여성이에요" checked={p.me.female} onChange={(v) => set("me", { female: v })} />
       <Toggle label="배우자가 있어요" checked={p.me.married} onChange={(v) => set("me", { married: v })} hint="소득 요건이 맞으면 아래에 배우자도 추가" />
       <Toggle label="배우자 없이 자녀를 키워요(한부모)" checked={p.me.single} onChange={(v) => set("me", { single: v })} />
