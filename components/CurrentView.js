@@ -1,4 +1,5 @@
 "use client";
+import BannerSlot from "./BannerSlot";
 import { useState } from "react";
 import Link from "next/link";
 import { useRecords } from "../lib/store";
@@ -29,6 +30,7 @@ export default function CurrentView() {
         <p className="muted small" style={{ margin: "6px 0 0" }}>{proj.best.label} 기준 · 연말 전 조정해 보기 →</p>
       </Link>
     )}
+    <BannerSlot page="current" slot="mid" />
     <h2>달별 소득</h2>
     <div className="card bars" role="img" aria-label="달별 받은 소득 막대">
       {s.byMonth.map((m) => (

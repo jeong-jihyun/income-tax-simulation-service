@@ -1,4 +1,6 @@
 "use client";
+import { Fragment } from "react";
+import BannerSlot from "./BannerSlot";
 import Link from "next/link";
 import { useRecords } from "../lib/store";
 import { refundCheck } from "../lib/records.mjs";
@@ -16,10 +18,10 @@ export default function HistoryView() {
   const maxR = Math.max(...filed.map((f) => f.revenue || 0), 1);
   return (<>
     {rec.sample && <span className="sev mid">예시 자료</span>}
-    {filed.map((f) => {
+    {filed.map((f, i) => {
       const chk = refundCheck(f, sim.profile);
-      return (
-        <div className="card" key={f.year}>
+      return (<Fragment key={f.year}>{i === 1 && <BannerSlot page="history" slot="mid" />}
+        <div className="card">
           <div className="row between"><b>{f.year}년 귀속</b><span className="sev soft">{METHOD[f.method] || "신고"}</span></div>
           <div className="hbar"><span style={{ width: `${Math.round((f.revenue / maxR) * 100)}%` }} /></div>
           <dl className="kv" style={{ marginTop: 10 }}>
@@ -33,7 +35,7 @@ export default function HistoryView() {
           ) : (
             <p className="muted small">{chk.open ? `다시 계산해도 더 낸 세금은 없어 보여요 (경정청구 기한 ${chk.deadline})` : "경정청구 기한(5년)이 지났어요"}</p>
           )}
-        </div>
+        </div></Fragment>
       );
     })}
     <p className="muted small">가족·연금·기부금 등 공제를 ‘계산 → 공제’ 화면에 넣으면 지난해 신고와 비교해 더 낸 세금이 있는지 다시 확인해요.</p>

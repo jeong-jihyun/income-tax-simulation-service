@@ -1,3 +1,4 @@
+import BannerSlot from "../../components/BannerSlot";
 import Link from "next/link";
 import Top from "../../components/Top";
 export const metadata = { title: "사용 설명서 — 세금미리보기" };
@@ -20,5 +21,5 @@ export default function Guide() {
     <h2>그림으로 보기 ② 앱 결과와 조정</h2>
     <img src="/manual/manual-2.webp" alt="4 지급명세서 담고 앱으로 보내기, 5 올해 집계와 신고 내역, 6 노란우산으로 연말 조정" width="1080" height="5035" loading="lazy" />
     <p className="muted small">그림 속 홈택스 화면과 홍길동은 시연용 가상 자료예요.</p>
-  </main></>);
+  <BannerSlot page="guide" slot="bottom" /></main></>);
 }

@@ -1,4 +1,5 @@
 "use client";
+import BannerSlot from "./BannerSlot";
 import Link from "next/link";
 import { useSim, hasBasics } from "../lib/store";
 import { compare, fmtMan } from "../lib/core.mjs";
@@ -7,7 +8,7 @@ import { compareAll } from "../lib/engine.mjs";
 export default function HomeSummary() {
   const [sim] = useSim();
   if (!hasBasics(sim)) {
-    return (
+    return (<>
       <section className="welcome">
         <img src="/illust/onboarding.webp" alt="" width="900" height="558" />
         <div>
@@ -18,6 +19,7 @@ export default function HomeSummary() {
           <Link className="btn sec" href="/practice">처음이라면: 홍길동으로 체험하기</Link>
         </div>
       </section>
+      <BannerSlot page="home" slot="mid" /></>
     );
   }
   const c = compare(sim);
@@ -38,6 +40,7 @@ export default function HomeSummary() {
       <div><b style={{ color: checks ? "var(--mid)" : "var(--ok)" }}>{checks}</b><span className="small">확인할 공제</span></div>
       <div><b style={{ color: "var(--dark)" }}>{fmtMan(worst.r.pay - best.r.pay).replace(" 원", "")}</b><span className="small">방식별 차이</span></div>
     </div>
+    <BannerSlot page="home" slot="mid" />
     <div className="grid2">
       {c.blanks.length > 0 && (
         <Link href="/input/expenses" className="card">
