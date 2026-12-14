@@ -49,8 +49,7 @@ export default function IncomeForm() {
       {st.on && (<>
         <Toggle label="창업할 때 만 15~34세였어요 (청년)" checked={st.youth} onChange={(v) => set("biz", { startup: { ...st, youth: v } })} />
         <Toggle label="수도권 과밀억제권역 밖에서 창업했어요" checked={st.outsideMetro} onChange={(v) => set("biz", { startup: { ...st, outsideMetro: v } })} />
-        {!st.youth && <Toggle label="연 매출이 생계형 기준 이하예요" checked={st.small} onChange={(v) => set("biz", { startup: { ...st, small: v } })} />}
-        <p className="muted small">2025년 이전 창업 기준: 청년 밖 100%·안 50%, 일반 밖 50%</p>
+        <p className="muted small">2025년 이전 창업 기준: 청년 밖 100%·안 50%, 일반 밖 50%·안 없음. 청년이 아니어도 2025년 매출 8천만 원 이하면 밖 100%·안 50%로 자동 계산해요. 최저한세는 반영하지 않아요.</p>
       </>)}
     </Section>
     {c && sim.revenue != null && (

@@ -89,3 +89,35 @@ test("창업중소기업 감면(청년·과밀억제권역 외 100%)은 사업�
   assert.equal(r.reduce, r.T);
   assert.equal(r.decided, 0);
 });
+
+test("[검토 반영] 노란우산 4구간: 사업소득 4천만~6천만이면 500만 한도", () => {
+  const p = prof((p) => { p.pay.umbrella = 6_000_000; return p; });
+  const r = fileReturn("simple", sim({ revenue: 50_000_000, prevRevenue: 30_000_000 }), p);
+  assert.ok(r.lines.find((l) => l.label === "소득공제").note.includes("노란우산 5,000,000"));
+});
+
+test("[검토 반영] 2025년 귀속 특례·일반기부금은 3천만 초과도 30%", () => {
+  const p = prof((p) => { p.wage = { has: true, gross: 300_000_000, insurance: 0, paidTax: 0 }; p.donation.special = 40_000_000; return p; });
+  const r = fileReturn("simple", sim({ revenue: 10_000_000, prevRevenue: 10_000_000 }), p);
+  const d = r.credits.find((c) => c.label === "기부금 세액공제").value;
+  assert.equal(d, 1_500_000 + 6_000_000 + 3_000_000);
+});
+
+test("[검토 반영] 생계형 창업(비청년·밖·매출 8천만 이하) 100%, 초과면 50%", () => {
+  const p = prof((p) => { p.biz.startup = { on: true, youth: false, outsideMetro: true }; return p; });
+  const a = fileReturn("simple", sim({ revenue: 70_000_000, isNew: true }), p);
+  const b = fileReturn("simple", sim({ revenue: 90_000_000, isNew: true }), p);
+  assert.equal(a.reduce, a.T);
+  assert.equal(b.reduce, Math.floor(b.T * 0.5));
+});
+
+test("[검토 반영] 복식부기의무자 추계는 전자신고세액공제 없음", () => {
+  const all = compareAll(sim({ revenue: 90_000_000, prevRevenue: 80_000_000 }), (() => { const p = emptyProfile(); p.me.eFiling = true; return p; })());
+  assert.ok(!all.methods.find((m) => m.key === "estimate").r.credits.find((c) => c.label === "전자신고세액공제"));
+});
+
+test("[검토 반영] 21세 이상 장애인 자녀도 자녀세액공제", () => {
+  const p = prof((p) => { p.family = [{ rel: "child", age: 25, incomeOk: true, disabled: true }]; return p; });
+  const r = fileReturn("simple", sim({ revenue: 60_000_000, prevRevenue: 20_000_000 }), p);
+  assert.equal(r.credits.find((c) => c.label === "자녀세액공제").value, 250_000);
+});

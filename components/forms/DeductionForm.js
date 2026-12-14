@@ -38,7 +38,7 @@ export default function DeductionForm() {
 
     <Section title="연금·노란우산" badge="소득·세액공제">
       <Money id="np" label="국민연금 낸 금액" value={p.pay.nationalPension} onChange={(v) => set("pay", { nationalPension: v })} hint="직장 국민연금(근로자 부담분)도 합쳐서" />
-      <Money id="um" label="노란우산공제 낸 금액" value={p.pay.umbrella} onChange={(v) => set("pay", { umbrella: v })} hint="사업소득 4천만 원 이하 600만·1억 원 이하 400만·초과 200만 한도" />
+      <Money id="um" label="노란우산공제 낸 금액" value={p.pay.umbrella} onChange={(v) => set("pay", { umbrella: v })} hint="사업소득 4천만 이하 600만·6천만 이하 500만·1억 이하 400만·초과 200만 한도" />
       <Money id="ps" label="연금저축 낸 금액" value={p.pay.pensionSavings} onChange={(v) => set("pay", { pensionSavings: v })} hint="600만 원까지" />
       <Money id="irp" label="IRP(개인형 퇴직연금) 낸 금액" value={p.pay.irp} onChange={(v) => set("pay", { irp: v })} hint="연금저축과 합쳐 900만 원까지" />
     </Section>
