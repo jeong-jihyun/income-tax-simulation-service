@@ -3,6 +3,7 @@ import Top from "../../components/Top";
 import Illust from "../../components/Illust";
 import Deadlines from "../../components/Deadlines";
 import { MoveOut } from "../../components/MoveData";
+import SyncCard from "../../components/SyncCard";
 import ResetButton from "../../components/ResetButton";
 export const metadata = { title: "전체 메뉴 — 세금미리보기" };
 const G = [
@@ -16,8 +17,8 @@ export default function Menu() {
     {G.map(([t, items]) => (<section key={t}><h2>{t}</h2><div className="mgrid">
       {items.map(([ill, l, h]) => <Link key={h} href={h} className="mitem"><Illust name={ill} size={40} /><span>{l}</span></Link>)}
     </div></section>))}
+    <h2>내 자료 관리</h2><SyncCard /><MoveOut />
     <h2>알림</h2><Deadlines />
-    <h2>내 자료 관리</h2><MoveOut />
     <ResetButton />
     <p className="muted small">입력한 숫자는 이 기기(브라우저)에만 저장돼요. 맞춤 광고에 쓰지 않아요.</p>
   </main></>);

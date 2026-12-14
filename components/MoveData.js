@@ -10,8 +10,8 @@ export function MoveOut() {
   const share = async () => { const url = link(); try { if (navigator.share) await navigator.share({ title: "세금미리보기 내 자료", url }); else { await navigator.clipboard.writeText(url); setMsg("링크를 복사했어요. 나에게만 보내 주세요."); } } catch {} };
   const file = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: "taxpreview", v: 1, data: sim })], { type: "application/json" })); a.download = `세금미리보기_내자료_${new Date().toLocaleDateString("sv-SE")}.json`; a.click(); URL.revokeObjectURL(a.href); };
   return (<section className="card">
-    <b>다른 기기로 옮기기</b>
-    <p className="muted small" style={{ margin: "6px 0 0" }}>로그인 없이 이 기기에만 저장돼요. PC에서 가져온 홈택스 자료를 휴대폰에서 보려면 링크로 옮기세요. 링크에는 내 세금 숫자가 들어 있으니 <b>나에게만</b>(카카오톡 ‘나와의 채팅’ 등) 보내세요. 서버에는 저장하지 않아요.</p>
+    <b>링크·파일로 한 번만 옮기기</b>
+    <p className="muted small" style={{ margin: "6px 0 0" }}>로그인 없이 이 기기에만 저장돼요. PC에서 가져온 홈택스 자료를 휴대폰에서 보려면 링크로 옮기세요. 링크에는 내 세금 숫자가 들어 있으니 <b>나에게만</b>(카카오톡 ‘나와의 채팅’ 등) 보내세요. 카카오톡에서 열 때는 오른쪽 위 메뉴의 ‘다른 브라우저로 열기’로 평소 쓰는 브라우저에서 열어야 해요. 서버에는 저장하지 않아요.</p>
     {has ? (<div className="grid2"><button type="button" className="btn" onClick={share}>링크로 보내기</button><button type="button" className="btn sec" onClick={file}>파일로 저장</button></div>) : <p className="muted small">아직 옮길 자료가 없어요.</p>}
     {msg && <p className="muted small" role="status">{msg}</p>}
   </section>);

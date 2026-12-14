@@ -2,6 +2,7 @@ import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 import Nav from "../components/Nav";
 import PracticeBar from "../components/PracticeBar";
+import SyncAgent from "../components/SyncAgent";
 
 export const metadata = {
   metadataBase: new URL("https://income-tax-simulation-service.vercel.app"),
@@ -16,7 +17,7 @@ export default function RootLayout({ children }) {
       <body>
         <div className="shell">
           <Nav />
-          <div className="app"><PracticeBar />{children}</div>
+          <div className="app"><SyncAgent /><PracticeBar />{children}</div>
         </div>
       </body>
     </html>

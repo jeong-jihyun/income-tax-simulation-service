@@ -8,7 +8,7 @@ const TABS = [
   { href: "/current", label: "올해", icon: "input", match: (p) => p.startsWith("/current") || p.startsWith("/connect") || p.startsWith("/adjust") },
   { href: "/input", label: "계산", icon: "result", plus: true, match: (p) => p.startsWith("/input") || p.startsWith("/result") || p.startsWith("/rates") || p.startsWith("/import") },
   { href: "/history", label: "내역", icon: "check", match: (p) => p.startsWith("/history") },
-  { href: "/menu", label: "전체", icon: "menu", match: (p) => ["/menu", "/settings", "/privacy", "/checklist", "/partner", "/guide", "/glossary", "/practice", "/move"].some((x) => p.startsWith(x)) },
+  { href: "/menu", label: "전체", icon: "menu", match: (p) => ["/menu", "/settings", "/privacy", "/checklist", "/partner", "/guide", "/glossary", "/practice", "/move", "/sync"].some((x) => p.startsWith(x)) },
 ];
 
 export default function Nav() {
