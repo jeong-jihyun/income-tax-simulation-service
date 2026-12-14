@@ -13,3 +13,6 @@ GitHub 저장소 → Releases → `collector-latest` → `HometaxCollector.exe` 
 
 ## 빌드
 `.github/workflows/collector.yml` — tools/hometax-collector 가 바뀌면 GitHub Actions(windows-latest)가 PyInstaller로 exe를 만들어 Release에 올림.
+
+## v2 (자동 이동 + 앱 자동 연동)
+로그인만 직접 하면 신고내역·지급명세서·신고도움 화면을 자동으로 열고 조회합니다. 끝나면 세금미리보기 앱이 열리며 자료가 바로 들어갑니다(`/receive#tp=…`, 서버 전송 없음). 바탕화면에 원본 백업이 남습니다.

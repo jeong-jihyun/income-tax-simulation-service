@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "세금미리보기 홈택스 도우미",
+  "version": "0.1.0",
+  "description": "내가 로그인한 홈택스 화면의 표를 담아 세금미리보기 앱으로 넘깁니다. 아이디·비밀번호는 받지 않아요.",
+  "icons": { "128": "icon.png" },
+  "action": { "default_popup": "popup.html", "default_icon": "icon.png" },
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["https://*.hometax.go.kr/*"]
+}

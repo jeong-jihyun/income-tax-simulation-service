@@ -90,7 +90,7 @@ export default function ImportForm() {
       } catch { setSt({ step: "error", msg: "추출기 파일을 읽지 못했어요." }); }
     }} />
     {st.step === "collector" && <div className="info">신고내역 {st.filed}개 연도 · 지급 {st.pays}건을 가져왔어요.{st.unknown ? ` 아직 못 읽는 표 ${st.unknown}개는 다음 업데이트에서 맞출게요.` : ""} <Link href="/history" style={{ textDecoration: "underline" }}>내역 보기</Link></div>}
-    <a className="btn sec" href="https://github.com/jeong-jihyun/income-tax-simulation-service/releases/tag/collector-latest" target="_blank" rel="noreferrer">PC 추출기(Windows) 내려받기</a>
+    <a className="btn sec" href="https://github.com/jeong-jihyun/income-tax-simulation-service/releases/download/collector-latest/HometaxCollector.exe" target="_blank" rel="noreferrer">PC 추출기(Windows) 내려받기</a>
     <label className="btn" htmlFor="pdf">신고서 PDF 고르기</label>
     <input id="pdf" type="file" accept="application/pdf" onChange={onFile} style={{ position: "absolute", left: -9999 }} />
     {st.step === "reading" && <p className="muted">‘{st.name}’ 읽는 중…</p>}
