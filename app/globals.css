@@ -19,9 +19,8 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 .app{width:min(100%,480px);min-height:100dvh;margin:0 auto;background:var(--bg);position:relative;padding-bottom:calc(var(--tab-h) + 24px + env(safe-area-inset-bottom));box-shadow:0 0 40px rgba(20,40,30,.10);overflow-x:hidden}
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;padding:16px var(--pad) 12px;min-height:68px}
 .top h1{font-size:19px;margin:0;flex:1;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.6px;color:var(--dark);flex:1}
-.logo i{width:28px;height:28px;border-radius:8px;background:var(--primary);display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:5px;flex:none}
-.logo i b{background:#fff;border-radius:2px}.logo i b:nth-child(4){background:var(--accent)}
+.logo{display:flex;align-items:center;font-weight:800;font-size:22px;letter-spacing:-.8px;color:var(--dark);flex:1;line-height:1}
+.logo-x{color:var(--primary)}
 .icon-btn{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;position:relative}
 main{padding:4px var(--pad) 24px}
 h2{font-size:18px;margin:24px 0 12px;letter-spacing:-.3px}

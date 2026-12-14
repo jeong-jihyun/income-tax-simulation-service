@@ -8,5 +8,5 @@ export const I = {
   warn: <svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>,
 };
 export function Logo() {
-  return <div className="logo"><i><b></b><b></b><b></b><b></b></i>세금미리보기</div>;
+  return <div className="logo" role="img" aria-label="TaxPreview 세금미리보기">Ta<span className="logo-x">x</span>Preview</div>;
 }
