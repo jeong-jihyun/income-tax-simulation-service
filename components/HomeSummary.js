@@ -27,7 +27,7 @@ export default function HomeSummary() {
   const checks = all.methods[0].r.person.excluded + (sim.profile.pay.nationalPension == null ? 1 : 0);
   return (<>
     <div className="hero">
-      <p>2025년 귀속 · {best.label} 신고 기준 · 소득세+지방소득세 {refund ? "돌려받을 돈" : "더 낼 돈"}</p>
+      <p>{sim.year || 2025}년 귀속{(sim.year || 2025) > 2025 ? "(예상)" : ""} · {best.label} 신고 기준 · 소득세+지방소득세 {refund ? "돌려받을 돈" : "더 낼 돈"}</p>
       <div className="big">약 {fmtMan(Math.abs(best.r.pay)).replace(" 원", "")}<small>원</small></div>
       <p>입력하신 숫자로 계산한 모의 계산이에요. 세무 조언이 아니에요.</p>
     </div>

@@ -121,3 +121,39 @@ test("[검토 반영] 21세 이상 장애인 자녀도 자녀세액공제", () =
   const r = fileReturn("simple", sim({ revenue: 60_000_000, prevRevenue: 20_000_000 }), p);
   assert.equal(r.credits.find((c) => c.label === "자녀세액공제").value, 250_000);
 });
+
+// ===== 연도별 =====
+test("[연도] 2026년 귀속: 2017년생(만 9세)은 자녀세액공제 제외, 2016년생은 포함", () => {
+  const p = prof((p) => { p.family = [{ rel: "child", age: 9, incomeOk: true }, { rel: "child", age: 10, incomeOk: true }]; return p; });
+  const r = fileReturn("simple", sim({ year: 2026, revenue: 60_000_000, prevRevenue: 20_000_000 }), p);
+  assert.equal(r.credits.find((c) => c.label === "자녀세액공제").value, 250_000);
+});
+
+test("[연도] 2026년 귀속: 자녀 2명이면 카드 기본한도 +100만", () => {
+  const p = prof((p) => { p.family = [{ rel: "child", age: 3, incomeOk: true }, { rel: "child", age: 5, incomeOk: true }]; return p; });
+  // 직접 cardDeduction 호출은 R 상태에 의존하므로 fileReturn 결과로 확인
+  p.wage = { has: true, gross: 40_000_000, insurance: 0, paidTax: 0 };
+  p.card = { credit: 40_000_000, debit: 10_000_000 };
+  const r25 = fileReturn("simple", sim({ year: 2025, revenue: 10_000_000, prevRevenue: 10_000_000 }), p);
+  const r26 = fileReturn("simple", sim({ year: 2026, revenue: 10_000_000, prevRevenue: 10_000_000 }), p);
+  assert.equal(r25.card.amount, 3_000_000);
+  assert.equal(r26.card.amount, 4_000_000);
+});
+
+test("[연도] 2026년 귀속 고향사랑 20만 원 = 90,909 + 40,000", () => {
+  const p = prof((p) => { p.donation.hometown = 200_000; return p; });
+  const r = fileReturn("simple", sim({ year: 2026, revenue: 60_000_000, prevRevenue: 20_000_000 }), p);
+  assert.equal(r.credits.find((c) => c.label === "기부금 세액공제").value, 90_909 + 40_000);
+});
+
+test("[연도] 2027년 귀속: 결혼세액공제 없음", () => {
+  const p = prof((p) => { p.life.marriedThisYear = true; return p; });
+  const r = fileReturn("simple", sim({ year: 2027, revenue: 60_000_000, prevRevenue: 20_000_000 }), p);
+  assert.ok(!r.credits.find((c) => c.label === "혼인세액공제"));
+});
+
+test("[원천세] 소득세·지방소득세 따로 넣으면 그대로 기납부 처리 (2.2%)", () => {
+  const r = fileReturn("estimate", sim({ year: 2027, revenue: 30_000_000, prevRevenue: 20_000_000, withheldIncome: 600_000, withheldLocal: 60_000 }), prof());
+  assert.equal(r.prepaid, 600_000);
+  assert.equal(r.payLocal, r.local - 60_000);
+});

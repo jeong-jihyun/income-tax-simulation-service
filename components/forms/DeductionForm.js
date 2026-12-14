@@ -9,7 +9,8 @@ import LiveSummary from "./LiveSummary";
 const REL = { spouse: "배우자", child: "자녀·손자녀", parent: "부모·조부모", sibling: "형제자매" };
 
 export default function DeductionForm() {
-  const [p, set] = useProfile();
+  const [p, set, sim] = useProfile();
+  const Y = sim.year || 2025;
   const hasWage = p.wage.has && p.wage.gross > 0;
   const per = personal(p, 0);
   const fam = p.family;
@@ -22,11 +23,12 @@ export default function DeductionForm() {
       <Toggle label="배우자 없이 자녀를 키워요(한부모)" checked={p.me.single} onChange={(v) => set("me", { single: v })} />
       <Toggle label="본인이 장애인이에요" checked={p.me.disabled} onChange={(v) => set("me", { disabled: v })} />
       <Toggle label="본인이 70세 이상이에요" checked={p.me.elder} onChange={(v) => set("me", { elder: v })} />
+      <Toggle label="본인이 만 15~34세 청년이에요" hint="2027년 귀속 월세 17%" checked={p.me.youth} onChange={(v) => set("me", { youth: v })} />
       {fam.map((m, i) => (
         <div className="fam" key={i}>
           <div className="row between"><b>{REL[m.rel]}</b><button type="button" className="link" onClick={() => set("family", fam.filter((_, j) => j !== i))}>빼기</button></div>
           {m.rel !== "spouse" && <NumberField id={"age" + i} label="2025년 말 나이(만)" value={m.age} suffix="세" onChange={(v) => setFam(i, { age: v })} />}
-          <Toggle label="연 소득금액 100만 원 이하예요" hint="근로소득만 있으면 총급여 500만 원 이하" checked={m.incomeOk !== false} onChange={(v) => setFam(i, { incomeOk: v })} />
+          <Toggle label={(Y >= 2027 ? "연 소득금액 300만" : "연 소득금액 100만") + " 원 이하예요"} hint={Y >= 2027 ? "근로소득만 있으면 총급여 750만 원 이하" : "근로소득만 있으면 총급여 500만 원 이하"} checked={m.incomeOk !== false} onChange={(v) => setFam(i, { incomeOk: v })} />
           <Toggle label="장애인이에요" checked={m.disabled} onChange={(v) => setFam(i, { disabled: v })} />
         </div>
       ))}
@@ -86,8 +88,8 @@ export default function DeductionForm() {
     </Section>
 
     <Section title="혼인·출산" badge="세액공제">
-      <Toggle label="2025년에 혼인신고를 했어요 (생애 처음)" checked={p.life.marriedThisYear} onChange={(v) => set("life", { marriedThisYear: v })} hint="50만 원" />
-      <div className="field"><label htmlFor="birth">2025년에 낳거나 입양한 아이</label>
+      {Y < 2027 && <Toggle label={`${Y}년에 혼인신고를 했어요 (생애 처음)`} checked={p.life.marriedThisYear} onChange={(v) => set("life", { marriedThisYear: v })} hint="50만 원" />}
+      <div className="field"><label htmlFor="birth">{Y}년에 낳거나 입양한 아이</label>
         <select id="birth" value={p.life.birthOrder} onChange={(e) => set("life", { birthOrder: Number(e.target.value) })}>
           <option value={0}>없음</option><option value={1}>첫째 (30만 원)</option><option value={2}>둘째 (50만 원)</option><option value={3}>셋째 이상 (70만 원)</option>
         </select></div>

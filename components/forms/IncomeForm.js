@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useSim, useProfile } from "../../lib/store";
 import { Toggle, Section } from "./Bits";
 import { listIndustries, validate, classify, fmtMan } from "../../lib/core.mjs";
+import { YEARS, WITHHOLD_KEEP_3 } from "../../lib/rates2025.mjs";
 import Money from "./Money";
 import LiveSummary from "./LiveSummary";
 
@@ -13,8 +14,19 @@ export default function IncomeForm() {
   const st = p.biz.startup;
   const err = sim.industry || sim.revenue != null ? validate(sim) : {};
   const c = classify(sim);
+  const Y = sim.year || 2025;
+  const yi = YEARS[Y];
+  const whRate = Y >= 2027 && !WITHHOLD_KEEP_3.includes(sim.industry) ? 0.02 : 0.03;
   return (<>
     <div className="card">
+      <div className="field">
+        <label htmlFor="year">어느 해 소득을 계산할까요?</label>
+        <select id="year" value={Y} onChange={(e) => patch({ year: Number(e.target.value) })}>
+          {Object.entries(YEARS).map(([y, v]) => <option key={y} value={y}>{v.label} ({v.filing})</option>)}
+        </select>
+        <p className="hint">{yi.estimatedRates ? "업종별 경비율이 아직 고시 전이라 2025년 값으로 '예상' 계산해요" : "국세청 고시 확정값으로 계산해요"}</p>
+      </div>
+      {yi.notes.length > 0 && <div className="info"><b>{yi.label}에 달라지는 점</b><ul className="notes">{yi.notes.map((n) => <li key={n}>{n}</li>)}</ul></div>}
       <div className={"field" + (err.industry ? " bad" : "")}>
         <label htmlFor="industry">업종</label>
         <select id="industry" value={sim.industry} onChange={(e) => patch({ industry: e.target.value })}>
@@ -28,17 +40,19 @@ export default function IncomeForm() {
         </select>
         <p className={err.industry ? "err" : "hint"}>{err.industry || "원천징수영수증이나 홈택스 지급명세서의 업종코드 6자리로 찾을 수 있어요"}</p>
       </div>
-      <Money id="revenue" label="2025년 1년 매출" value={sim.revenue} error={err.revenue} onChange={(v) => patch({ revenue: v })} />
-      <label className="check"><input type="checkbox" checked={sim.isNew} onChange={(e) => patch({ isNew: e.target.checked })} /><span>2025년에 처음 시작했어요 (신규 사업자)</span></label>
+      <Money id="revenue" label={`${Y}년 1년 매출`} value={sim.revenue} error={err.revenue} onChange={(v) => patch({ revenue: v })} />
+      <label className="check"><input type="checkbox" checked={sim.isNew} onChange={(e) => patch({ isNew: e.target.checked })} /><span>{Y}년에 처음 시작했어요 (신규 사업자)</span></label>
       {!sim.isNew && (
-        <Money id="prev" label="2024년 1년 매출 (작년)" value={sim.prevRevenue} error={err.prevRevenue}
+        <Money id="prev" label={`${Y - 1}년 1년 매출 (작년)`} value={sim.prevRevenue} error={err.prevRevenue}
           hint="작년 매출로 단순경비율·기준경비율이 정해져요" onChange={(v) => patch({ prevRevenue: v })} />
       )}
-      <Money id="withheld" label="3.3% 떼인 금액 합계 (원천세)" value={sim.withheld} error={err.withheld}
-        hint="지급명세서의 소득세+지방소득세 합계. 없으면 비워 두세요" onChange={(v) => patch({ withheld: v })} />
-      {sim.revenue > 0 && sim.withheld == null && (
-        <button type="button" className="btn ghost" onClick={() => patch({ withheld: Math.floor(sim.revenue * 0.033) })}>
-          매출 전부 3.3% 뗐다면 {fmtMan(sim.revenue * 0.033)}로 채우기
+      <Money id="whi" label="미리 떼인 소득세 (원천징수)" value={sim.withheldIncome ?? null} error={err.withheld}
+        hint="지급명세서·원천징수영수증의 '소득세' 합계. 없으면 비워 두세요" onChange={(v) => patch({ withheldIncome: v, withheld: null })} />
+      <Money id="whl" label="미리 떼인 지방소득세" value={sim.withheldLocal ?? null}
+        hint="보통 소득세의 10%" onChange={(v) => patch({ withheldLocal: v, withheld: null })} />
+      {sim.revenue > 0 && sim.withheldIncome == null && (
+        <button type="button" className="btn ghost" onClick={() => { const i = Math.floor(sim.revenue * whRate); patch({ withheldIncome: i, withheldLocal: Math.floor(i * 0.1), withheld: null }); }}>
+          매출 전부 {whRate === 0.02 ? "2.2%" : "3.3%"} 뗐다면 자동으로 채우기
         </button>
       )}
     </div>
@@ -49,7 +63,7 @@ export default function IncomeForm() {
       {st.on && (<>
         <Toggle label="창업할 때 만 15~34세였어요 (청년)" checked={st.youth} onChange={(v) => set("biz", { startup: { ...st, youth: v } })} />
         <Toggle label="수도권 과밀억제권역 밖에서 창업했어요" checked={st.outsideMetro} onChange={(v) => set("biz", { startup: { ...st, outsideMetro: v } })} />
-        <p className="muted small">2025년 이전 창업 기준: 청년 밖 100%·안 50%, 일반 밖 50%·안 없음. 청년이 아니어도 2025년 매출 8천만 원 이하면 밖 100%·안 50%로 자동 계산해요. 최저한세는 반영하지 않아요.</p>
+        <p className="muted small">2025년 이전 창업 기준: 청년 밖 100%·안 50%, 일반 밖 50%·안 없음. 청년이 아니어도 매출이 생계형 기준({Y >= 2026 ? "1억400만" : "8천만"} 원) 이하면 밖 100%·안 50%로 자동 계산해요. 2026년 이후 창업분 감면율과 최저한세는 반영하지 않아요.</p>
       </>)}
     </Section>
     {c && sim.revenue != null && (

@@ -156,3 +156,4 @@ details.sec summary .sev{margin-left:auto}
 .link{background:none;border:0;color:var(--high);font-weight:700;font-size:14px;min-height:36px}
 .seg button{color:var(--dark)}
 .live b.off{opacity:.55;text-decoration:line-through}
+.notes{margin:6px 0 0;padding-left:18px}.notes li{margin:2px 0}
