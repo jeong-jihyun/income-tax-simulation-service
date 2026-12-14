@@ -5,10 +5,10 @@ import { I, Logo } from "./icons";
 
 const TABS = [
   { href: "/", label: "오늘", icon: "home", match: (p) => p === "/" },
-  { href: "/input", label: "입력", icon: "input", match: (p) => p.startsWith("/input") },
-  { href: "/result", label: "결과", icon: "result", plus: true, match: (p) => p.startsWith("/result") || p.startsWith("/rates") },
-  { href: "/checklist", label: "체크", icon: "check", match: (p) => p.startsWith("/checklist") || p.startsWith("/partner") },
-  { href: "/settings", label: "설정", icon: "my", match: (p) => p.startsWith("/settings") || p.startsWith("/history") },
+  { href: "/current", label: "올해", icon: "input", match: (p) => p.startsWith("/current") || p.startsWith("/connect") || p.startsWith("/adjust") },
+  { href: "/input", label: "계산", icon: "result", plus: true, match: (p) => p.startsWith("/input") || p.startsWith("/result") || p.startsWith("/rates") || p.startsWith("/import") },
+  { href: "/history", label: "내역", icon: "check", match: (p) => p.startsWith("/history") },
+  { href: "/settings", label: "설정", icon: "my", match: (p) => p.startsWith("/settings") || p.startsWith("/privacy") || p.startsWith("/checklist") || p.startsWith("/partner") },
 ];
 
 export default function Nav() {

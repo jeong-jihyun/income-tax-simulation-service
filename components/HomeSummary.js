@@ -11,9 +11,10 @@ export default function HomeSummary() {
       <section className="welcome">
         <img src="/illust/onboarding.webp" alt="" width="900" height="558" />
         <div>
-          <h2>5월 전에 내 종합소득세를 미리 계산해 보세요</h2>
-          <p className="muted">업종을 고르고 1년 매출부터 넣어 보세요. 장부 신고와 경비율 신고를 나란히 비교해 드려요.</p>
-          <Link className="btn" href="/input">시작하기</Link>
+          <h2>내가 신고한 소득과 올해 쌓인 소득을 한눈에</h2>
+          <p className="muted">지난 신고 내역과 올해 받은 소득을 모아 보고, 5월 전에 세금을 줄일 수 있는지 확인해요.</p>
+          <Link className="btn" href="/connect">홈택스 연계로 시작하기</Link>
+          <Link className="btn sec" href="/input">직접 넣어 계산하기</Link>
         </div>
       </section>
     );
@@ -50,6 +51,7 @@ export default function HomeSummary() {
         <p className="muted small" style={{ margin: "6px 0 0" }}>{all.methods.map((m) => `${m.label} ${m.r.pay < 0 ? "환급 " : ""}${fmtMan(Math.abs(m.r.pay))}${m.allowed ? "" : "(불가)"}`).join(" · ")}</p>
       </Link>
     </div>
+    <Link className="btn sec" href="/current">올해 집계 보기</Link>
     <Link className="btn sec" href="/input">입력 고치기</Link>
   </>);
 }

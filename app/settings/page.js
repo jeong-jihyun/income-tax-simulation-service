@@ -12,7 +12,8 @@ export default function Settings() {
         <dt>지우기</dt><dd>모든 입력 즉시 삭제</dd>
       </dl></div>
       <Link className="btn sec" href="/privacy">개인정보는 이렇게 다뤄요</Link>
-      <Link className="btn sec" href="/history">지난 계산</Link>
+      <Link className="btn sec" href="/connect">홈택스 연계</Link>
+      <Link className="btn sec" href="/checklist">신고 준비 체크</Link>
     </main>
   </>);
 }
