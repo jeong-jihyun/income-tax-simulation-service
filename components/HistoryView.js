@@ -24,7 +24,7 @@ export default function HistoryView() {
           <div className="hbar"><span style={{ width: `${Math.round((f.revenue / maxR) * 100)}%` }} /></div>
           <dl className="kv" style={{ marginTop: 10 }}>
             <dt>신고 소득(수입)</dt><dd>{fmtMan(f.revenue || 0)}</dd>
-            <dt>종합소득금액</dt><dd>{fmtMan(f.totalIncome || 0)}</dd>
+            {f.totalIncome ? <><dt>종합소득금액</dt><dd>{fmtMan(f.totalIncome)}</dd></> : null}
             <dt>결정세액</dt><dd>{Number(f.decided || 0).toLocaleString()}원</dd>
             <dt>{f.pay < 0 ? "돌려받음" : "더 냄"}</dt><dd>{Math.abs(Number(f.pay || 0)).toLocaleString()}원</dd>
           </dl>
