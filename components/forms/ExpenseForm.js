@@ -40,6 +40,6 @@ export default function ExpenseForm() {
     </div>
     <div className="info">비어 있는 경비는 0으로 계산하고 결과에 ‘비어 있음’을 알려 드려요. 주요경비(매입·임차료·인건비)는 기준경비율 계산 때 따로 빼 줘요.</div>
     <LiveSummary />
-    <Link className="btn" href="/input/deductions">다음: 공제 입력</Link>
+    <Link className="btn" href="/input/salary">다음: 직장 소득</Link>
   </>);
 }

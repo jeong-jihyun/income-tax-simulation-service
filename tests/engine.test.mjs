@@ -1,0 +1,91 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { emptySim } from "../lib/core.mjs";
+import { emptyProfile, wageDeduction, wageCreditCap, wageCredit, cardDeduction, fileReturn, bestReturn, compareAll, personal } from "../lib/engine.mjs";
+
+const sim = (o = {}) => ({ ...emptySim(), industry: "940909", ...o });
+const prof = (f = (p) => p) => { const p = emptyProfile(); p.me.eFiling = false; return f(p); };
+
+test("근로소득공제 구간(소득세법 제47조)", () => {
+  assert.equal(wageDeduction(5_000_000), 3_500_000);
+  assert.equal(wageDeduction(45_000_000), 12_000_000);
+  assert.equal(wageDeduction(100_000_000), 14_750_000);
+  assert.equal(wageDeduction(200_000_000), 16_750_000);
+  assert.equal(wageDeduction(500_000_000), 20_000_000); // 한도 2,000만
+});
+
+test("근로소득세액공제 55%/30%와 총급여별 한도(제59조)", () => {
+  assert.equal(wageCreditCap(33_000_000), 740_000);
+  assert.equal(wageCreditCap(50_000_000), 660_000);
+  assert.equal(wageCreditCap(80_000_000), 500_000);
+  assert.equal(wageCreditCap(200_000_000), 200_000);
+  assert.equal(wageCredit(1_000_000, 30_000_000), 550_000);
+  assert.equal(wageCredit(2_000_000, 30_000_000), 740_000);
+});
+
+test("신용카드 등 소득공제 — 25% 문턱·공제율·추가한도", () => {
+  assert.equal(cardDeduction({ credit: 15_000_000, debit: 5_000_000 }, 40_000_000).amount, 2_250_000);
+  assert.equal(cardDeduction({ credit: 15_000_000, debit: 5_000_000, market: 2_000_000 }, 40_000_000).amount, 3_050_000);
+  assert.equal(cardDeduction({ credit: 5_000_000 }, 40_000_000).amount, 0);
+  assert.equal(cardDeduction({ credit: 50_000_000 }, 0).amount, 0); // 근로소득 없으면 불가
+});
+
+test("사업소득만(940909 단순경비율 3,000만) — 공개 예시와 일치, 표준세액공제 7만", () => {
+  const r = bestReturn("estimate", sim({ revenue: 30_000_000, prevRevenue: 20_000_000, withheld: 990_000 }), prof());
+  assert.equal(r.T, 556_200);
+  assert.equal(r.decided, 486_200);
+  assert.equal(r.local, 48_620);
+  assert.equal(r.pay, 486_200 + 48_620 - 990_000);
+});
+
+test("근로+사업 합산: 근로소득세액공제는 근로소득분 산출세액 기준, 표준세액공제 13만", () => {
+  const p = prof((p) => { p.wage = { has: true, gross: 40_000_000, insurance: null, paidTax: 0 }; return p; });
+  const r = bestReturn("estimate", sim({ revenue: 20_000_000, prevRevenue: 10_000_000 }), p);
+  assert.equal(r.total, 28_750_000 + 7_180_000);
+  assert.equal(r.T, 3_904_500);
+  assert.equal(r.credits.find((c) => c.label === "근로소득세액공제").value, 684_000);
+  assert.equal(r.credits.find((c) => c.label === "표준세액공제").value, 130_000);
+  assert.equal(r.decided, 3_904_500 - 684_000 - 130_000);
+});
+
+test("인적공제·경로우대·자녀세액공제(2025: 1명 25만)", () => {
+  const p = prof((p) => { p.family = [{ rel: "child", age: 10, incomeOk: true }, { rel: "parent", age: 72, incomeOk: true }, { rel: "parent", age: 65, incomeOk: false }]; return p; });
+  const per = personal(p, 30_000_000);
+  assert.equal(per.basic, 4_500_000);
+  assert.equal(per.extra, 1_000_000);
+  assert.equal(per.excluded, 1);
+  const r = fileReturn("simple", sim({ revenue: 60_000_000, prevRevenue: 20_000_000 }), p);
+  assert.equal(r.credits.find((c) => c.label === "자녀세액공제").value, 250_000);
+});
+
+test("간편장부대상자가 복식부기로 신고하면 기장세액공제 20%(100만 한도)", () => {
+  const s = sim({ revenue: 60_000_000, prevRevenue: 40_000_000 });
+  const d = fileReturn("double", s, prof()), e = fileReturn("simple", s, prof());
+  const bc = d.credits.find((c) => c.label === "기장세액공제").value;
+  assert.equal(bc, Math.min(Math.floor(d.T * 0.2), 1_000_000));
+  assert.ok(!e.credits.find((c) => c.label === "기장세액공제"));
+});
+
+test("복식부기의무자 추계는 기준경비율 1/2 + 무신고·무기장 가산세 중 큰 금액, 비교에서 제외", () => {
+  const s = sim({ revenue: 90_000_000, prevRevenue: 80_000_000 });
+  const all = compareAll(s, prof());
+  const est = all.methods.find((m) => m.key === "estimate");
+  assert.equal(est.allowed, false);
+  assert.ok(est.r.penalty >= Math.floor(90_000_000 * 0.0007));
+  assert.ok(all.methods.find((m) => m.key === "double").allowed);
+  assert.ok(!all.methods.find((m) => m.key === "simple"));
+});
+
+test("이월결손금은 장부 신고만 공제", () => {
+  const p = prof((p) => { p.biz.carryLoss = 5_000_000; return p; });
+  const s = sim({ revenue: 40_000_000, prevRevenue: 30_000_000 });
+  assert.equal(fileReturn("simple", s, p).total, 35_000_000);
+  assert.equal(fileReturn("estimate", s, p).total, fileReturn("estimate", s, prof()).total);
+});
+
+test("창업중소기업 감면(청년·과밀억제권역 외 100%)은 사업소득분만", () => {
+  const p = prof((p) => { p.biz.startup = { on: true, youth: true, outsideMetro: true }; return p; });
+  const r = fileReturn("simple", sim({ revenue: 50_000_000, isNew: true }), p);
+  assert.equal(r.reduce, r.T);
+  assert.equal(r.decided, 0);
+});

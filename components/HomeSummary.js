@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useSim, hasBasics } from "../lib/store";
 import { compare, fmtMan } from "../lib/core.mjs";
+import { compareAll } from "../lib/engine.mjs";
 
 export default function HomeSummary() {
   const [sim] = useSim();
@@ -19,19 +20,21 @@ export default function HomeSummary() {
   }
   const c = compare(sim);
   if (!c.ok) return <Link className="card" href="/input"><span className="sev high">입력</span><h3>입력을 마저 채워 주세요</h3></Link>;
-  const best = c[c.better];
-  const refund = best.toPay < 0;
-  const checks = (Number(sim.deductions.people) > 1 ? 1 : 0) + (sim.deductions.pension == null ? 1 : 0) + (sim.deductions.umbrella == null ? 1 : 0);
+  const all = compareAll(sim, sim.profile);
+  const best = all.best;
+  const refund = best.r.pay < 0;
+  const worst = all.methods.filter((m) => m.allowed).reduce((a, m) => (m.r.pay > a.r.pay ? m : a), best);
+  const checks = all.methods[0].r.person.excluded + (sim.profile.pay.nationalPension == null ? 1 : 0);
   return (<>
     <div className="hero">
-      <p>2025년 귀속 · {best.label} 기준 · 예상 {refund ? "돌려받을 돈" : "더 낼 돈"}</p>
-      <div className="big">약 {fmtMan(Math.abs(best.toPay)).replace(" 원", "")}<small>원</small></div>
+      <p>2025년 귀속 · {best.label} 신고 기준 · 소득세+지방소득세 {refund ? "돌려받을 돈" : "더 낼 돈"}</p>
+      <div className="big">약 {fmtMan(Math.abs(best.r.pay)).replace(" 원", "")}<small>원</small></div>
       <p>입력하신 숫자로 계산한 모의 계산이에요. 세무 조언이 아니에요.</p>
     </div>
     <div className="counts">
       <div><b style={{ color: c.blanks.length ? "var(--high)" : "var(--ok)" }}>{c.blanks.length}</b><span className="small">빈 경비</span></div>
-      <div><b style={{ color: checks ? "var(--mid)" : "var(--ok)" }}>{checks}</b><span className="small">공제 확인</span></div>
-      <div><b style={{ color: "var(--dark)" }}>{fmtMan(c.diff).replace(" 원", "")}</b><span className="small">두 방식 차이</span></div>
+      <div><b style={{ color: checks ? "var(--mid)" : "var(--ok)" }}>{checks}</b><span className="small">확인할 공제</span></div>
+      <div><b style={{ color: "var(--dark)" }}>{fmtMan(worst.r.pay - best.r.pay).replace(" 원", "")}</b><span className="small">방식별 차이</span></div>
     </div>
     <div className="grid2">
       {c.blanks.length > 0 && (
@@ -43,8 +46,8 @@ export default function HomeSummary() {
       )}
       <Link href="/result/compare" className="card">
         <div className="row between"><span className="sev low">비교</span></div>
-        <h3>{c.better === "book" ? "장부 신고" : c.rate.kind + " 신고"}가 약 {fmtMan(c.diff)} 적어요</h3>
-        <p className="muted small" style={{ margin: "6px 0 0" }}>{c.rate.kind} {fmtMan(c.rate.total)} · 장부 {fmtMan(c.book.total)}</p>
+        <h3>{best.label} 신고가 가장 유리해요</h3>
+        <p className="muted small" style={{ margin: "6px 0 0" }}>{all.methods.map((m) => `${m.label} ${m.r.pay < 0 ? "환급 " : ""}${fmtMan(Math.abs(m.r.pay))}${m.allowed ? "" : "(불가)"}`).join(" · ")}</p>
       </Link>
     </div>
     <Link className="btn sec" href="/input">입력 고치기</Link>

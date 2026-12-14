@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useSim } from "../../lib/store";
+import { useSim, useProfile } from "../../lib/store";
+import { Toggle, Section } from "./Bits";
 import { listIndustries, validate, classify, fmtMan } from "../../lib/core.mjs";
 import Money from "./Money";
 import LiveSummary from "./LiveSummary";
@@ -8,6 +9,8 @@ import LiveSummary from "./LiveSummary";
 const IND = listIndustries();
 export default function IncomeForm() {
   const [sim, patch] = useSim();
+  const [p, set] = useProfile();
+  const st = p.biz.startup;
   const err = sim.industry || sim.revenue != null ? validate(sim) : {};
   const c = classify(sim);
   return (<>
@@ -39,6 +42,17 @@ export default function IncomeForm() {
         </button>
       )}
     </div>
+    <Section title="이미 낸 세금·결손금·감면" badge="해당 있으면">
+      <Money id="mid" label="11월에 낸 중간예납 세액" value={p.biz.midPrepaid} onChange={(v) => set("biz", { midPrepaid: v })} hint="중간예납 고지서 금액" />
+      <Money id="loss" label="이월결손금 (지난 15년 장부상 적자 남은 금액)" value={p.biz.carryLoss} onChange={(v) => set("biz", { carryLoss: v })} hint="장부로 신고할 때만 빠져요" />
+      <Toggle label="창업중소기업 세액감면 대상이에요" hint="5년간 · 업종 요건 있음" checked={st.on} onChange={(v) => set("biz", { startup: { ...st, on: v } })} />
+      {st.on && (<>
+        <Toggle label="창업할 때 만 15~34세였어요 (청년)" checked={st.youth} onChange={(v) => set("biz", { startup: { ...st, youth: v } })} />
+        <Toggle label="수도권 과밀억제권역 밖에서 창업했어요" checked={st.outsideMetro} onChange={(v) => set("biz", { startup: { ...st, outsideMetro: v } })} />
+        {!st.youth && <Toggle label="연 매출이 생계형 기준 이하예요" checked={st.small} onChange={(v) => set("biz", { startup: { ...st, small: v } })} />}
+        <p className="muted small">2025년 이전 창업 기준: 청년 밖 100%·안 50%, 일반 밖 50%</p>
+      </>)}
+    </Section>
     {c && sim.revenue != null && (
       <div className="info">
         <b>{c.simpleOk ? "단순경비율" : "기준경비율"} 적용 대상으로 보여요.</b>{" "}
