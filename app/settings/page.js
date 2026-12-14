@@ -3,7 +3,7 @@ import Link from "next/link";
 import Top, { Stage } from "../../components/Top";
 export default function Settings() {
   return (<>
-    <Top title="설정" />
+    <Top title="설정" ill="link" />
     <main>
       <Stage n={5}>로그인·저장이 연결돼요</Stage>
       <div className="card"><dl className="kv">

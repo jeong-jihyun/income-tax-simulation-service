@@ -1,5 +1,9 @@
 "use client";
 import BannerSlot from "./BannerSlot";
+import BannerCarousel from "./BannerCarousel";
+import QuickMenu from "./QuickMenu";
+import MonthTodo from "./MonthTodo";
+import Illust from "./Illust";
 import Link from "next/link";
 import { useSim, hasBasics } from "../lib/store";
 import { compare, fmtMan } from "../lib/core.mjs";
@@ -9,18 +13,18 @@ export default function HomeSummary() {
   const [sim] = useSim();
   if (!hasBasics(sim)) {
     return (<>
-      <section className="welcome">
-        <img src="/illust/onboarding.webp" alt="" width="900" height="558" />
-        <div>
-          <h2>내가 신고한 소득과 올해 쌓인 소득을 한눈에</h2>
-          <p className="muted">지난 신고 내역과 올해 받은 소득을 모아 보고, 5월 전에 세금을 줄일 수 있는지 확인해요.</p>
-          <Link className="btn" href="/connect">홈택스 연계로 시작하기</Link>
-          <Link className="btn sec" href="/input">직접 넣어 계산하기</Link>
-          <Link className="btn sec" href="/practice">처음이라면: 홍길동으로 체험하기</Link>
-        </div>
+      <p className="hello">안녕하세요, 사장님 <span aria-hidden="true">👋</span></p>
+      <section className="welcome2">
+        <div><h2>지난 신고와 올해 소득을 한눈에 봐요</h2>
+          <p>5월 전에 세금을 줄일 수 있는지 미리 확인해요.</p></div>
+        <Illust name="hero" size={112} />
+        <Link className="btn white" href="/connect">홈택스 연계로 시작하기</Link>
       </section>
-      <BannerSlot page="home" slot="mid" /></>
-    );
+      <div className="grid2"><Link className="btn sec" href="/input">직접 넣어 계산하기</Link><Link className="btn sec" href="/practice">홍길동으로 체험하기</Link></div>
+      <BannerCarousel />
+      <QuickMenu />
+      <MonthTodo />
+    </>);
   }
   const c = compare(sim);
   if (!c.ok) return <Link className="card" href="/input"><span className="sev high">입력</span><h3>입력을 마저 채워 주세요</h3></Link>;
@@ -30,6 +34,7 @@ export default function HomeSummary() {
   const worst = all.methods.filter((m) => m.allowed).reduce((a, m) => (m.r.pay > a.r.pay ? m : a), best);
   const checks = all.methods[0].r.person.excluded + (sim.profile.pay.nationalPension == null ? 1 : 0);
   return (<>
+    <p className="hello">안녕하세요, 사장님 <span aria-hidden="true">👋</span></p>
     <div className="hero">
       <p>{sim.year || 2025}년 귀속{(sim.year || 2025) > 2025 ? "(예상)" : ""} · {best.label} 신고 기준 · 소득세+지방소득세 {refund ? "돌려받을 돈" : "더 낼 돈"}</p>
       <div className="big">약 {fmtMan(Math.abs(best.r.pay)).replace(" 원", "")}<small>원</small></div>
@@ -40,7 +45,9 @@ export default function HomeSummary() {
       <div><b style={{ color: checks ? "var(--mid)" : "var(--ok)" }}>{checks}</b><span className="small">확인할 공제</span></div>
       <div><b style={{ color: "var(--dark)" }}>{fmtMan(worst.r.pay - best.r.pay).replace(" 원", "")}</b><span className="small">방식별 차이</span></div>
     </div>
-    <BannerSlot page="home" slot="mid" />
+    <BannerCarousel />
+    <QuickMenu />
+    <MonthTodo />
     <div className="grid2">
       {c.blanks.length > 0 && (
         <Link href="/input/expenses" className="card">
