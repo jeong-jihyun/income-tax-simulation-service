@@ -18,6 +18,8 @@ export default function ExtensionLink() {
         <button className="btn sec" style={{ width: "auto" }} onClick={() => navigator.clipboard?.writeText(key)}>복사</button></div></div>
     <button className="btn" onClick={() => send("pair")} disabled={!st.found}>확장 프로그램과 연결하기</button>
     <button className="btn sec" onClick={() => { if (confirm("키를 바꾸면 확장 프로그램 연동이 풀려요. 바꿀까요?")) setKey(newKey()); }}>연동 키 새로 만들기</button>
-    <a className="btn sec" href="https://github.com/jeong-jihyun/income-tax-simulation-service/releases/download/collector-latest/HometaxExtension.zip" target="_blank" rel="noreferrer">확장 프로그램 내려받기·설치 방법</a>
+    <a className="btn sec" href="https://github.com/jeong-jihyun/income-tax-simulation-service/releases/download/collector-latest/HometaxExtension.zip" target="_blank" rel="noreferrer">확장 프로그램 내려받기</a>
+    <a className="btn sec" href="/guide">설치·사용 방법 보기</a>
+    <a className="btn sec" href="/practice">설치 전에 홍길동으로 연습하기</a>
   </section>);
 }

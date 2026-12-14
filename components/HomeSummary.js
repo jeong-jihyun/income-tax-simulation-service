@@ -15,6 +15,7 @@ export default function HomeSummary() {
           <p className="muted">지난 신고 내역과 올해 받은 소득을 모아 보고, 5월 전에 세금을 줄일 수 있는지 확인해요.</p>
           <Link className="btn" href="/connect">홈택스 연계로 시작하기</Link>
           <Link className="btn sec" href="/input">직접 넣어 계산하기</Link>
+          <Link className="btn sec" href="/practice">처음이라면: 홍길동으로 체험하기</Link>
         </div>
       </section>
     );

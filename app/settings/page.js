@@ -11,6 +11,8 @@ export default function Settings() {
         <dt>광고</dt><dd>입력 숫자로 맞춤 광고 안 함</dd>
         <dt>지우기</dt><dd>모든 입력 즉시 삭제</dd>
       </dl></div>
+      <Link className="btn" href="/practice">홍길동으로 체험하기</Link>
+      <Link className="btn sec" href="/guide">사용 설명서</Link>
       <Link className="btn sec" href="/privacy">개인정보는 이렇게 다뤄요</Link>
       <Link className="btn sec" href="/connect">홈택스 연계</Link>
       <Link className="btn sec" href="/checklist">신고 준비 체크</Link>
