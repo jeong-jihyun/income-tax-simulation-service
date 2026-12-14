@@ -273,3 +273,19 @@ main>h2:before{background:var(--coral)}
 .bn-tip{background:var(--coral-bg);color:var(--coral-ink)}
 .bn-official .bn-tag{background:var(--soft);color:var(--primary)}
 .linkbtn{background:none;border:0;padding:0;color:var(--primary);font-weight:800;text-decoration:underline;font-size:inherit}
+/* ===== 분홍 절제: 분홍은 로고 x·작은 표시에만. 나머지는 파랑·흰색 ===== */
+main>h2:before{background:var(--primary)}
+.hero{background:linear-gradient(135deg,#2F5BEA 0%,#4C7BFF 60%,#6E95FF 100%)}
+.welcome2{background:linear-gradient(135deg,#2F5BEA,#4C7BFF 60%,#6E95FF)}
+.calc .after{background:#fff;color:var(--accent-ink)}
+.bar span{background:linear-gradient(180deg,#7EA0FF,#3D6BFF)}
+.hbar span{background:linear-gradient(90deg,#3D6BFF,#7EA0FF)}
+.tabbar .plus span{background:linear-gradient(135deg,#2F5BEA,#4C7BFF);box-shadow:0 8px 18px rgba(61,107,255,.3)}
+.coach{background:var(--soft)}
+.pbar{background:#F3F6FF;border-bottom-color:#DCE5FF}.pbar-act button{border-color:#C9D7FF}
+.steps li.on{background:var(--primary)}
+.cs-0{background:#EAF0FF}.cs-1{background:#F4F7FF;box-shadow:inset 0 0 0 1px #DCE5FF}.cs-2{background:#EEF2FF}
+.car-tx small,.cs-1 .car-tx small{color:var(--primary)}
+.q0,.q1,.q2,.q3{background:#EEF3FF}
+.bn-tip{background:#F4F7FF;color:var(--ink);border-color:#DCE5FF}.bn-tip b{color:var(--ink)}
+.pill-pink{color:var(--primary);background:var(--soft)}
