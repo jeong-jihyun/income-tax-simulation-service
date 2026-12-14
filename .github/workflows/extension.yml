@@ -2,7 +2,7 @@ name: package-hometax-extension
 on:
   push:
     branches: [main]
-    paths: ["tools/hometax-extension/**", ".github/workflows/extension.yml"]
+    paths: ["tools/hometax-extension/**", "lib/collectorMap.mjs", ".github/workflows/extension.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,7 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cd tools/hometax-extension && zip -r ../../HometaxExtension.zip . -x "README.md"
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+      - run: node tools/hometax-extension/build.mjs
+      - run: cd tools/hometax-extension/dist && zip -r ../../../HometaxExtension.zip .
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: collector-latest
