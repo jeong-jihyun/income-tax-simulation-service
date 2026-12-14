@@ -18,6 +18,7 @@ export default function IncomeForm() {
   const yi = YEARS[Y];
   const whRate = Y >= 2027 && !WITHHOLD_KEEP_3.includes(sim.industry) ? 0.02 : 0.03;
   return (<>
+    <Link className="btn sec" href="/import" style={{ marginTop: 0, marginBottom: 12 }}>홈택스 신고서 PDF로 채우기</Link>
     <div className="card">
       <div className="field">
         <label htmlFor="year">어느 해 소득을 계산할까요?</label>
