@@ -136,13 +136,63 @@ def send_to_app(filed, payments):
     webbrowser.open(url)
     return url
 
+EXT_URL = "https://github.com/jeong-jihyun/income-tax-simulation-service/releases/download/collector-latest/HometaxExtension.zip"
+
+def start_playwright():
+    """브라우저 조종 프로그램(드라이버)을 켬. 실패하면 원인을 진단해 쉬운 말로 알려 줌"""
+    try:
+        return sync_playwright().start()
+    except Exception as e:
+        info = [f"오류: {type(e).__name__}: {e}"]
+        try:
+            import subprocess
+            from playwright._impl._driver import compute_driver_executable
+            node, cli = compute_driver_executable()
+            info.append(f"드라이버 위치: {node} (있음={os.path.exists(node)}), cli 있음={os.path.exists(cli)}")
+            r = subprocess.run([node, "--version"], capture_output=True, text=True, timeout=20)
+            info.append(f"드라이버 실행: code={r.returncode} out={r.stdout.strip()} err={r.stderr.strip()[:300]}")
+        except Exception as e2:
+            info.append(f"드라이버 진단 실패: {type(e2).__name__}: {e2}")
+        desk = os.path.join(os.path.expanduser("~"), "Desktop")
+        path = os.path.join(desk if os.path.isdir(desk) else ".", "hometax-collector-log.txt")
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("\n".join(info))
+        except Exception:
+            path = "(저장 실패)"
+        log("\n브라우저를 조종하는 프로그램을 켜지 못했어요.")
+        log("  · 백신·보안 프로그램이 막았을 수 있어요. 잠시 허용하거나 '폴더형' 실행파일을 써 보세요.")
+        log(f"  · 더 쉬운 방법: 크롬 확장 프로그램을 쓰세요 → {EXT_URL}")
+        log(f"  · 진단 기록: {path} (개발자에게 보내 주시면 고칠게요)")
+        for line in info:
+            log("    " + line)
+        return None
+
+def selftest():
+    """빌드 확인용: 드라이버를 켜고 Edge를 숨김 모드로 열어 빈 페이지를 연다"""
+    pw = start_playwright()
+    if not pw:
+        sys.exit(1)
+    try:
+        b = pw.chromium.launch(channel="msedge", headless=True)
+        pg = b.new_page(); pg.goto("about:blank"); pg.set_content("<table><tr><th>귀속연도</th><th>결정세액</th></tr><tr><td>2025</td><td>1,000</td></tr></table>")
+        t = pg.evaluate(TABLE_JS); b.close()
+        assert t and t[0]["rows"][1][0] == "2025", t
+        print("SELFTEST OK", flush=True)
+    finally:
+        pw.stop()
+
 def main():
     log("=" * 54)
     log(f" 홈택스 개인용 추출기 v{VERSION} · 세금미리보기")
     log(" 아이디·비밀번호·인증서 비밀번호는 받지 않아요. 로그인은 직접 해 주세요.")
     log("=" * 54)
     captures = []
-    with sync_playwright() as p:
+    p = start_playwright()
+    if not p:
+        input("\n엔터를 누르면 닫혀요.")
+        return
+    try:
         browser = None
         for ch in ("msedge", "chrome"):
             try:
@@ -187,6 +237,8 @@ def main():
             captures.append({"kind": key, "label": label, "url": page.url, "capturedAt": datetime.datetime.now().isoformat(), "tables": tables})
             log(f"   ✓ 표 {len(tables)}개 담음")
         browser.close()
+    finally:
+        p.stop()
 
     filed, payments, unknown = map_tables(captures)
     desk = os.path.join(os.path.expanduser("~"), "Desktop")
@@ -205,6 +257,8 @@ def main():
     input("\n엔터를 누르면 닫혀요.")
 
 if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        selftest(); sys.exit(0)
     try:
         main()
     except Exception as e:
